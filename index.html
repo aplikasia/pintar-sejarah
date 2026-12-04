@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="ms" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#7c3aed">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Sejarah Pintar">
+    <meta name="description" content="Web App pembelajaran interaktif Sejarah KSSM Tingkatan 1 hingga 3 dengan nota bergambar ber-highlight, bank soalan format SPM, kad imbasan 3D, dan sijil digital.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Ctext x='50' y='67' font-size='52' text-anchor='middle'%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E">
+    <title>Sejarah Pintar KSSM — Web App Pembelajaran Tingkatan 1–3</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (Youthful Display) & Plus Jakarta Sans (Clean Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Fredoka"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Vibrant Youthful Background Pattern */
+        .bg-cheerful {
+            background-color: #f8fafc;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(167, 139, 250, 0.16) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(251, 146, 60, 0.14) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(52, 211, 153, 0.14) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(244, 114, 182, 0.12) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+        .dark .bg-cheerful {
+            background-color: #0f172a;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.18) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.12) 0px, transparent 50%);
+        }
+
+        /* Highlighter Pen Styles */
+        .hl-yellow, .hl-green, .hl-pink, .hl-blue {
+            padding: 0.08rem 0.35rem;
+            border-radius: 0.4rem;
+            font-weight: 700;
+            transition: all 0.25s ease;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+        .hl-yellow { background-color: #fef08a; color: #713f12; }
+        .hl-green  { background-color: #bbf7d0; color: #14532d; }
+        .hl-pink   { background-color: #fbcfe8; color: #831843; }
+        .hl-blue   { background-color: #bae6fd; color: #0c4a6e; }
+
+        .dark .hl-yellow { background-color: rgba(250, 204, 21, 0.28); color: #fef08a; }
+        .dark .hl-green  { background-color: rgba(52, 211, 153, 0.28); color: #a7f3d0; }
+        .dark .hl-pink   { background-color: rgba(244, 114, 182, 0.28); color: #fbcfe8; }
+        .dark .hl-blue   { background-color: rgba(56, 189, 248, 0.28); color: #bae6fd; }
+
+        /* When Highlighter is Toggled OFF */
+        body.no-highlight .hl-yellow,
+        body.no-highlight .hl-green,
+        body.no-highlight .hl-pink,
+        body.no-highlight .hl-blue {
+            background-color: transparent !important;
+            color: inherit !important;
+            padding: 0 !important;
+            font-weight: 600;
+        }
+
+        /* 3D Flashcard */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+
+        /* Pulse Highlight Ring when Jumping to a Chapter */
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.7); }
+            70% { box-shadow: 0 0 0 14px rgba(236, 72, 153, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
+        }
+        .jump-highlight {
+            animation: pulseRing 1.2s ease-out 2;
+            border-color: #ec4899 !important;
+        }
+
+        /* Fade Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Safe padding for mobile bottom tab bar */
+        .pb-mobile-nav { padding-bottom: 5.5rem; }
+        @media (min-width: 768px) {
+            .pb-mobile-nav { padding-bottom: 2rem; }
+        }
+    </style>
+</head>
+<body class="bg-cheerful text-slate-800 dark:text-slate-100 transition-colors duration-300 min-h-screen flex">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== MODAL: PROFIL PELAJAR ==================== -->
+    <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-md shadow-2xl border-2 border-indigo-100 dark:border-slate-800 animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-xl font-bold text-slate-900 dark:text-white">👤 Profil Pelajar</h3>
+                <button onclick="closeProfileModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white font-bold">✕</button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Nama anda akan dipaparkan pada Paparan Utama dan dicetak pada <strong>Sijil Pencapaian Digital</strong> selepas tamat kuiz.</p>
+            <div class="space-y-4">
+                <div>
+                    <label for="input-student-name" class="block text-xs font-extrabold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Nama Penuh / Nama Panggilan</label>
+                    <input id="input-student-name" type="text" maxlength="40" placeholder="Contoh: Aiman Hakim" class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-fuchsia-500">
+                </div>
+                <div>
+                    <label for="input-student-form" class="block text-xs font-extrabold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Tingkatan Semasa</label>
+                    <select id="input-student-form" class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-fuchsia-500">
+                        <option value="Tingkatan 1">📘 Tingkatan 1</option>
+                        <option value="Tingkatan 2">📗 Tingkatan 2</option>
+                        <option value="Tingkatan 3">📙 Tingkatan 3</option>
+                        <option value="Calon SPM">🔥 Calon SPM (Ulang Kaji)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-6">
+                <button onclick="closeProfileModal()" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-extrabold">Batal</button>
+                <button onclick="saveStudentProfile()" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white text-xs font-extrabold shadow-md hover:scale-105 transition-transform">💾 Simpan Profil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PASANG WEB APP ==================== -->
+    <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-md shadow-2xl border-2 border-indigo-100 dark:border-slate-800 animate-fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display text-xl font-bold text-slate-900 dark:text-white">📲 Pasang di Telefon Pintar</h3>
+                <button onclick="closeInstallModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white font-bold">✕</button>
+            </div>
+            <div class="space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30">
+                    <div class="font-extrabold text-emerald-800 dark:text-emerald-300 mb-1">🤖 Android (Google Chrome):</div>
+                    Tekan ikon <strong>tiga titik (⋮)</strong> di penjuru kanan atas → pilih <strong>Add to Home screen / Pasang Apl</strong>.
+                </div>
+                <div class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30">
+                    <div class="font-extrabold text-sky-800 dark:text-sky-300 mb-1">🍎 iPhone / iPad (Safari):</div>
+                    Tekan ikon <strong>Kongsi (Share)</strong> di bahagian bawah → tatal dan pilih <strong>Add to Home Screen</strong>.
+                </div>
+                <div class="p-3.5 rounded-2xl bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/30">
+                    <div class="font-extrabold text-violet-800 dark:text-violet-300 mb-1">💻 Komputer (Chrome / Edge):</div>
+                    Klik ikon <strong>Pasang (Install)</strong> di bahagian kanan bar alamat pelayar anda.
+                </div>
+            </div>
+            <div class="mt-5 flex justify-end">
+                <button onclick="closeInstallModal()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white text-xs font-extrabold">Faham! 👍</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DESKTOP SIDEBAR (APP SHELL) ==================== -->
+    <aside class="hidden md:flex md:flex-col md:w-72 lg:w-76 shrink-0 bg-white/90 dark:bg-slate-900/95 backdrop-blur-xl border-r border-indigo-100 dark:border-slate-800 sticky top-0 h-screen z-40">
+        <!-- App Brand -->
+        <div class="p-5 border-b border-indigo-100 dark:border-slate-800">
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="switchTab('dashboard')">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-orange-400 flex items-center justify-center shadow-lg shadow-fuchsia-500/25 group-hover:scale-105 transition-transform shrink-0">
+                    <span class="text-2xl">🚀</span>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg bg-gradient-to-r from-violet-700 via-fuchsia-600 to-orange-500 dark:from-violet-400 dark:via-pink-400 dark:to-amber-300 bg-clip-text text-transparent leading-tight">
+                        Sejarah Pintar
+                    </h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">Web App KSSM • T1 – T3</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Navigation -->
+        <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-3 mb-2">Menu Utama</div>
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full px-4 py-3 rounded-2xl text-sm font-bold transition-all flex items-center gap-3 text-left">
+                <span class="text-lg">🏠</span> <span>Utama (Dashboard)</span>
+            </button>
+            <button onclick="switchTab('nota')" id="nav-nota" class="nav-btn w-full px-4 py-3 rounded-2xl text-sm font-bold transition-all flex items-center gap-3 text-left">
+                <span class="text-lg">📖</span> <span>Nota Bergambar (26)</span>
+            </button>
+            <button onclick="switchTab('kuiz')" id="nav-kuiz" class="nav-btn w-full px-4 py-3 rounded-2xl text-sm font-bold transition-all flex items-center gap-3 text-left">
+                <span class="text-lg">🎯</span> <span>Latihan & Format SPM</span>
+            </button>
+            <button onclick="switchTab('kad')" id="nav-kad" class="nav-btn w-full px-4 py-3 rounded-2xl text-sm font-bold transition-all flex items-center gap-3 text-left">
+                <span class="text-lg">🃏</span> <span>Kad Imbasan 3D</span>
+            </button>
+            <button onclick="switchTab('garis-masa')" id="nav-garis-masa" class="nav-btn w-full px-4 py-3 rounded-2xl text-sm font-bold transition-all flex items-center gap-3 text-left">
+                <span class="text-lg">⏳</span> <span>Garis Masa Kronologi</span>
+            </button>
+        </nav>
+
+        <!-- Sidebar Gamification Profile Card -->
+        <div class="p-4 border-t border-indigo-100 dark:border-slate-800 space-y-2.5">
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-600 to-orange-500 text-white shadow-md">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span id="sidebar-student-name" class="text-xs font-extrabold truncate">👤 Pelajar KSSM</span>
+                    <button onclick="openProfileModal()" class="text-[10px] bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded-lg font-bold shrink-0">Edit</button>
+                </div>
+                <div class="flex items-center justify-between text-xs font-extrabold mb-1">
+                    <span id="badge-rank-text">🏅 Pengembara Sejarah</span>
+                    <span id="xp-text" class="bg-white/20 px-2 py-0.5 rounded-lg">0 XP</span>
+                </div>
+                <div class="w-full bg-black/25 rounded-full h-2.5 overflow-hidden p-0.5 my-2">
+                    <div id="progress-bar" class="bg-gradient-to-r from-yellow-300 to-emerald-300 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] font-bold text-white/90">
+                    <span id="progress-text">0 / 26 Bab (0%)</span>
+                    <span>🏆 <span id="best-score-text">-</span></span>
+                </div>
+            </div>
+            <button onclick="openInstallModal()" class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-extrabold transition-colors flex items-center justify-center gap-1.5">
+                <span>📲</span> <span>Cara Pasang Web App</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN APP SHELL WRAPPER ==================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- Sticky Top App Bar -->
+        <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-lg border-b border-indigo-100 dark:border-slate-800 shadow-sm">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+                <!-- Mobile Brand / Desktop Page Title -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div onclick="switchTab('dashboard')" class="md:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-orange-400 flex items-center justify-center shadow-md shrink-0 cursor-pointer">
+                        <span class="text-lg">🚀</span>
+                <!-- Right Controls: Profile, Install, Highlighter Toggle & Dark Mode -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button onclick="openProfileModal()" title="Profil Pelajar" class="px-2.5 py-2 rounded-xl bg-violet-100 dark:bg-violet-500/20 text-violet-800 dark:text-violet-300 border border-violet-200 dark:border-violet-500/40 text-xs font-bold flex items-center gap-1 hover:scale-105 transition-all">
+                        <span>👤</span>
+                        <span id="topbar-student-name" class="hidden sm:inline max-w-[90px] truncate">Profil</span>
+                    </button>
+                    <button onclick="openInstallModal()" title="Pasang Web App" class="md:hidden p-2 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/40 text-xs font-bold">
+                        📲
+                    </button>
+                    <button onclick="toggleHighlighter()" id="btn-hl-toggle" title="Hidup/Matikan Highlight" class="px-3 py-2 rounded-xl bg-yellow-100 dark:bg-yellow-500/20 text-yellow-800 dark:text-yellow-300 border border-yellow-300 dark:border-yellow-500/40 text-xs font-bold flex items-center gap-1.5 hover:scale-105 transition-all">
+                        <span>🖍️</span>
+                        <span id="hl-toggle-label">Highlight: ON</span>
+                    </button>
+                    <button onclick="toggleDarkMode()" aria-label="Tukar Mod Gelap" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors border border-slate-200 dark:border-slate-700">
+                        <span class="hidden dark:inline text-base">☀️</span>
+                        <span class="inline dark:hidden text-base">🌙</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-mobile-nav">
+
+            <!-- ==================== TAB 0: DASHBOARD (PAPARAN UTAMA) ==================== -->
+            <section id="section-dashboard" class="tab-section animate-fade-in space-y-6">
+                <!-- Hero Banner -->
+                <div class="rounded-3xl p-6 md:p-8 bg-gradient-to-r from-violet-600 via-fuchsia-600 to-orange-500 text-white shadow-lg relative overflow-hidden">
+                    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                        <div>
+                            <span id="dash-form-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-extrabold mb-3">
+                                ✨ Web App Pembelajaran KSSM (Tingkatan 1 – 3)
+                            </span>
+                            <h2 id="dash-greeting" class="font-display text-2xl md:text-4xl font-bold leading-tight mb-2">Selamat Datang ke Sejarah Pintar! 🚀</h2>
+                            <p class="text-sm md:text-base text-white/90 max-w-2xl">Ulang kaji 26 bab nota bergambar ber-highlight, jawab soalan format SPM lengkap dengan rujukan sumber buku teks, dan muat turun sijil digital anda!</p>
+                        </div>
+                        <div class="flex flex-wrap gap-3 shrink-0">
+                            <button onclick="switchTab('nota')" class="px-5 py-3 rounded-2xl bg-white text-violet-700 font-extrabold text-sm shadow-md hover:scale-105 transition-transform">
+                                📖 Mula Baca Nota
+                            </button>
+                            <button onclick="switchTab('kuiz')" class="px-5 py-3 rounded-2xl bg-black/25 hover:bg-black/35 text-white border border-white/30 font-extrabold text-sm transition-all">
+                                🎯 Latihan SPM
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Key Stats Grid -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white/95 dark:bg-slate-900/95 p-5 rounded-3xl border border-indigo-100 dark:border-slate-800 shadow-sm">
+                        <div class="text-xs font-extrabold uppercase text-slate-400 mb-1">🌟 Kemajuan</div>
+                        <div id="dash-overall-pct" class="font-display text-3xl font-bold text-violet-600 dark:text-violet-400">0%</div>
+                        <div id="dash-overall-sub" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">0 daripada 26 Bab</div>
+                    </div>
+                    <div class="bg-white/95 dark:bg-slate-900/95 p-5 rounded-3xl border border-indigo-100 dark:border-slate-800 shadow-sm">
+                        <div class="text-xs font-extrabold uppercase text-slate-400 mb-1">⚡ Jumlah XP</div>
+                        <div id="dash-xp" class="font-display text-3xl font-bold text-fuchsia-600 dark:text-fuchsia-400">0 XP</div>
+                        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Kumpul dari nota & kuiz</div>
+                    </div>
+                    <div class="bg-white/95 dark:bg-slate-900/95 p-5 rounded-3xl border border-indigo-100 dark:border-slate-800 shadow-sm">
+                        <div class="text-xs font-extrabold uppercase text-slate-400 mb-1">🏅 Pangkat Semasa</div>
+                        <div id="dash-rank" class="font-display text-lg sm:text-xl font-bold text-orange-500 dark:text-amber-400 leading-snug mt-1">Pengembara Sejarah</div>
+                        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Teruskan usaha!</div>
+                    </div>
+                    <div class="bg-white/95 dark:bg-slate-900/95 p-5 rounded-3xl border border-indigo-100 dark:border-slate-800 shadow-sm">
+                        <div class="text-xs font-extrabold uppercase text-slate-400 mb-1">🏆 Skor Terbaik</div>
+                        <div id="dash-best-score" class="font-display text-3xl font-bold text-emerald-600 dark:text-emerald-400">-</div>
+                        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Latihan Objektif SPM</div>
+                    </div>
+                </div>
+
+                <!-- Progress Breakdown by Tingkatan 1, 2, 3 -->
+                <div class="bg-white/95 dark:bg-slate-900/95 rounded-3xl p-6 border border-indigo-100 dark:border-slate-800 shadow-sm">
+                    <h3 class="font-display text-xl font-bold text-slate-900 dark:text-white mb-4">📊 Kemajuan Mengikut Tingkatan</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- T1 -->
+                        <div onclick="switchTab('nota'); setFormFilter(1);" class="cursor-pointer p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 hover:scale-[1.02] transition-transform">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-extrabold text-sm text-indigo-800 dark:text-indigo-300">📘 Tingkatan 1</span>
+                                <span id="dash-t1-text" class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">0 / 8 Bab</span>
+                            </div>
+                            <div class="w-full bg-indigo-200/70 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                                <div id="dash-t1-bar" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-2 font-medium">Sejarah, Prasejarah & Tamadun Awal</p>
+                        </div>
+                        <!-- T2 -->
+                        <div onclick="switchTab('nota'); setFormFilter(2);" class="cursor-pointer p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 hover:scale-[1.02] transition-transform">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">📗 Tingkatan 2</span>
+                                <span id="dash-t2-text" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">0 / 10 Bab</span>
+                            </div>
+                            <div class="w-full bg-emerald-200/70 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                                <div id="dash-t2-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-2 font-medium">Alam Melayu, Melaka & Warisan</p>
+                        </div>
+                        <!-- T3 -->
+                        <div onclick="switchTab('nota'); setFormFilter(3);" class="cursor-pointer p-4 rounded-2xl bg-orange-50/80 dark:bg-orange-500/10 border border-orange-200 dark:border-orange-500/30 hover:scale-[1.02] transition-transform">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-extrabold text-sm text-orange-800 dark:text-orange-300">📙 Tingkatan 3</span>
+                                <span id="dash-t3-text" class="text-xs font-extrabold text-orange-600 dark:text-orange-400">0 / 8 Bab</span>
+                            </div>
+                            <div class="w-full bg-orange-200/70 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                                <div id="dash-t3-bar" class="bg-orange-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-2 font-medium">Kuasa Barat, NNS/NNMB & Penentangan</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Access Tools -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <button onclick="switchTab('nota')" class="text-left p-5 rounded-3xl bg-white/95 dark:bg-slate-900/95 border-2 border-indigo-100 dark:border-slate-800 hover:border-violet-400 transition-all shadow-sm group">
+                        <div class="text-3xl mb-2 group-hover:scale-110 transition-transform inline-block">📖</div>
+                        <h4 class="font-display font-bold text-slate-900 dark:text-white">Nota Bergambar</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">26 bab KSSM lengkap ilustrasi SVG & highlight warna.</p>
+                    </button>
+                    <button onclick="switchTab('kuiz')" class="text-left p-5 rounded-3xl bg-white/95 dark:bg-slate-900/95 border-2 border-indigo-100 dark:border-slate-800 hover:border-fuchsia-400 transition-all shadow-sm group">
+                        <div class="text-3xl mb-2 group-hover:scale-110 transition-transform inline-block">🎯</div>
+                        <h4 class="font-display font-bold text-slate-900 dark:text-white">Soalan & Format SPM</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">25 Objektif + 8 Struktur/KBAT dengan nota jawapan & sumber.</p>
+                    </button>
+                    <button onclick="switchTab('kad')" class="text-left p-5 rounded-3xl bg-white/95 dark:bg-slate-900/95 border-2 border-indigo-100 dark:border-slate-800 hover:border-emerald-400 transition-all shadow-sm group">
+                        <div class="text-3xl mb-2 group-hover:scale-110 transition-transform inline-block">🃏</div>
+                        <h4 class="font-display font-bold text-slate-900 dark:text-white">Kad Imbasan 3D</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Hafal tarikh, tokoh & perjanjian dengan kad interaktif.</p>
+                    </button>
+                    <button onclick="switchTab('garis-masa')" class="text-left p-5 rounded-3xl bg-white/95 dark:bg-slate-900/95 border-2 border-indigo-100 dark:border-slate-800 hover:border-orange-400 transition-all shadow-sm group">
+                        <div class="text-3xl mb-2 group-hover:scale-110 transition-transform inline-block">⏳</div>
+                        <h4 class="font-display font-bold text-slate-900 dark:text-white">Garis Masa Kronologi</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Susur galur sejarah dari Prasejarah hingga 1928.</p>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 1: NOTA BERGAMBAR ==================== -->
+            <section id="section-nota" class="tab-section hidden animate-fade-in">
+                <div class="bg-white/95 dark:bg-slate-900/95 rounded-3xl p-5 md:p-7 shadow-sm border border-indigo-100 dark:border-slate-800 mb-6">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-xs font-extrabold mb-2">📚 26 Bab Lengkap KSSM</span>
+                            <h2 class="font-display text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">Nota Ringkas & Padat Bergambar</h2>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">Isi penting telah di-highlight mengikut warna supaya mudah dihafal untuk peperiksaan.</p>
+                        </div>
+                        <div class="relative w-full lg:w-80">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+                            <input id="search-nota" type="text" oninput="renderNotes()" placeholder="Cari bab, tokoh, perjanjian..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-fuchsia-500 transition-colors">
+                        </div>
+                    </div>
+
+                    <!-- Highlight Color Legend -->
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-bold mb-5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700">
+                        <span class="text-slate-500 dark:text-slate-400 mr-1">🖍️ Kod Warna:</span>
+                        <span class="hl-yellow">Fakta Utama</span>
+                        <span class="hl-green">Tokoh / Tarikh</span>
+                        <span class="hl-pink">Kata Kunci Peperiksaan</span>
+                        <span class="hl-blue">Lokasi / Konsep</span>
+                    </div>
+
+                    <!-- Form Filter Buttons -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setFormFilter('all')" id="filter-all" class="form-filter-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition-all">🌟 Semua (26 Bab)</button>
+                        <button onclick="setFormFilter(1)" id="filter-1" class="form-filter-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all">📘 Tingkatan 1 (8 Bab)</button>
+                        <button onclick="setFormFilter(2)" id="filter-2" class="form-filter-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all">📗 Tingkatan 2 (10 Bab)</button>
+                        <button onclick="setFormFilter(3)" id="filter-3" class="form-filter-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all">📙 Tingkatan 3 (8 Bab)</button>
+                    </div>
+                </div>
+
+                <!-- Notes Grid -->
+                <div id="notes-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: BANK SOALAN & FORMAT SPM ==================== -->
+            <section id="section-kuiz" class="tab-section hidden animate-fade-in">
+                <div class="bg-white/95 dark:bg-slate-900/95 rounded-3xl p-5 md:p-7 shadow-sm border border-indigo-100 dark:border-slate-800 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-fuchsia-100 dark:bg-fuchsia-500/20 text-fuchsia-700 dark:text-fuchsia-300 text-xs font-extrabold mb-2">🎯 Semakan Serta-Merta + Rujukan Sumber</span>
+                            <h2 class="font-display text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">Latihan & Bank Soalan Format SPM</h2>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">Setiap jawapan disertakan Nota Jawapan, Sumber Buku Teks, Tingkatan, Bab & pautan terus ke nota.</p>
+                        </div>
+                        <div class="flex gap-2 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl self-start">
+                            <button onclick="switchQuizMode('objektif')" id="qmode-objektif" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all">📝 Objektif (25)</button>
+                            <button onclick="switchQuizMode('struktur')" id="qmode-struktur" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">✍️ Struktur & KBAT (8)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-mode A: Objektif -->
+                <div id="quiz-objektif-view">
+                    <!-- Start Card -->
+                    <div id="quiz-start-card" class="max-w-2xl mx-auto bg-white/95 dark:bg-slate-900/95 rounded-3xl p-6 md:p-8 shadow-sm border-2 border-indigo-100 dark:border-slate-800 text-center">
+                        <div class="text-5xl mb-3">🎯</div>
+                        <h3 class="font-display text-2xl font-bold text-slate-900 dark:text-white mb-2">Uji Penguasaan Sejarah Anda!</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 mb-6">Pilih topik latihan di bawah. Setiap jawapan betul memberikan <span class="font-extrabold text-fuchsia-600 dark:text-fuchsia-400">+10 XP</span>!</p>
+
+                        <div class="text-left space-y-4 max-w-md mx-auto mb-6">
+                            <div>
+                                <label for="quiz-topic-select" class="block text-xs font-extrabold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Pilih Topik / Set Soalan:</label>
+                                <select id="quiz-topic-select" class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-fuchsia-500">
+                                    <option value="all">🌟 Semua Topik (Tingkatan 1 – 3 • 25 Soalan)</option>
+                                    <option value="SPM">🔥 Fokus Koleksi Format SPM (9 Soalan)</option>
+                                    <option value="1">📘 Tingkatan 1 Sahaja (8 Soalan)</option>
+                                    <option value="2">📗 Tingkatan 2 Sahaja (7 Soalan)</option>
+                                    <option value="3">📙 Tingkatan 3 Sahaja (10 Soalan)</option>
+                                </select>
+                            </div>
+                            <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                                <input id="quiz-timer-toggle" type="checkbox" checked class="w-4 h-4 accent-fuchsia-600 rounded">
+                                <span class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">⏱️ Aktifkan Pemasa Peperiksaan</span>
+                            </label>
+                        </div>
+
+                        <button onclick="startQuiz()" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-orange-500 text-white font-extrabold text-sm shadow-lg hover:scale-105 transition-transform">
+                            🚀 Mula Latihan Sekarang
+                        </button>
+                    </div>
+
+                    <!-- Active Question Card -->
+                    <div id="quiz-active-card" class="hidden max-w-3xl mx-auto bg-white/95 dark:bg-slate-900/95 rounded-3xl p-5 md:p-8 shadow-sm border-2 border-indigo-100 dark:border-slate-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-slate-200 dark:border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <span id="quiz-q-badge" class="px-3 py-1 rounded-xl bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-xs font-extrabold">Soalan 1 / 25</span>
+                                <span id="quiz-tag-badge" class="px-3 py-1 rounded-xl bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 text-xs font-extrabold">📘 Tingkatan 1</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-xs font-extrabold">
+                                <span id="quiz-timer-display" class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">⏱️ 00:00</span>
+                                <span id="quiz-score-live" class="px-3 py-1 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">Skor: 0</span>
+                            </div>
+                        </div>
+
+                        <h3 id="quiz-question-text" class="font-display text-lg md:text-xl font-bold text-slate-900 dark:text-white leading-relaxed mb-6"></h3>
+
+                        <div id="quiz-options-list" class="space-y-3 mb-6">
+                            <!-- Options rendered here -->
+                        </div>
+
+                        <!-- Instant Feedback, Nota Jawapan & Source Box -->
+                        <div id="quiz-feedback-box" class="hidden"></div>
+
+                        <div class="flex items-center justify-between gap-3 pt-2">
+                            <button onclick="resetQuizToStart()" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs hover:bg-slate-200 dark:hover:bg-slate-700">
+                                ← Keluar Kuiz
+                            </button>
+                            <button onclick="nextQuestion()" id="quiz-next-btn" class="hidden px-6 py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white font-extrabold text-sm shadow-md hover:scale-105 transition-transform">
+                                Soalan Seterusnya →
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Result Card -->
+                    <div id="quiz-result-card" class="hidden max-w-xl mx-auto bg-white/95 dark:bg-slate-900/95 rounded-3xl p-6 md:p-8 shadow-sm border-2 border-indigo-100 dark:border-slate-800 text-center animate-fade-in">
+                        <div id="result-emoji" class="text-6xl mb-3">🏆</div>
+                        <h3 class="font-display text-2xl font-bold text-slate-900 dark:text-white mb-2">Keputusan Latihan Anda</h3>
+                        <div class="inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white font-display text-4xl font-bold shadow-lg my-3" id="result-grade">A+</div>
+                        <div class="mb-4">
+                            <div id="result-score-detail" class="font-display text-xl font-bold text-slate-900 dark:text-white">0 / 0 (0%)</div>
+                            <div id="result-time-detail" class="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1">Masa diambil: 00:00</div>
+                        </div>
+                        <p id="result-message" class="text-sm text-slate-600 dark:text-slate-300 mb-6"></p>
+                        <div class="flex flex-col sm:flex-row flex-wrap justify-center gap-3">
+                            <button onclick="downloadCertificate()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-pink-500 text-white font-extrabold text-sm shadow-lg hover:scale-105 transition-transform">
+                                🎓 Muat Turun Sijil Digital (PNG)
+                            </button>
+                            <button onclick="startQuiz()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white font-extrabold text-sm shadow-md">🔄 Cuba Semula</button>
+                            <button onclick="resetQuizToStart()" class="px-6 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-extrabold text-sm">📚 Tukar Topik</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-mode B: Struktur & KBAT -->
+                <div id="quiz-struktur-view" class="hidden space-y-6">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+
+            <!-- ==================== TAB 3: KAD IMBASAN 3D ==================== -->
+            <section id="section-kad" class="tab-section hidden animate-fade-in">
+                <div class="bg-white/95 dark:bg-slate-900/95 rounded-3xl p-5 md:p-7 shadow-sm border border-indigo-100 dark:border-slate-800 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold mb-2">⚡ Hafalan Pantas 3D</span>
+                            <h2 class="font-display text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">Kad Imbasan Interaktif</h2>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">Klik kad untuk menterbalikkan dan lihat jawapan ber-highlight lengkap dengan tag Tingkatan & Bab.</p>
+                        </div>
+                        <button onclick="shuffleFlashcards()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-sm font-extrabold shadow-md hover:scale-105 transition-transform self-start">
+                            🔀 Kocak Kad
+                        </button>
+                    </div>
+                </div>
+
+                <div class="max-w-2xl mx-auto">
+                    <div class="flex items-center justify-between text-xs font-extrabold text-slate-500 dark:text-slate-400 mb-3 px-2">
+                        <span id="fc-category" class="px-3 py-1 rounded-full bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300">Tingkatan 1 • Bab 1</span>
+                        <span id="fc-counter">Kad 1 / 16</span>
+                    </div>
+
+                    <div class="perspective-1000 w-full h-80 sm:h-96 cursor-pointer select-none" onclick="flipCard()">
+                        <div id="flashcard-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+                            <!-- Front -->
+                            <div class="absolute inset-0 backface-hidden bg-gradient-to-br from-violet-600 via-fuchsia-500 to-orange-400 text-white rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-xl border-4 border-white/30">
+                                <span class="text-xs uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full font-extrabold mb-4">Soalan / Istilah</span>
+                                <h3 id="fc-front-text" class="font-display text-2xl sm:text-3xl font-bold leading-snug drop-shadow-sm"></h3>
+                                <div class="mt-8 text-xs font-bold bg-black/20 px-4 py-2 rounded-full">
+                                    👆 Klik kad untuk lihat jawapan
+                                </div>
+                            </div>
+                            <!-- Back -->
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-3xl p-7 sm:p-8 flex flex-col items-center justify-center text-center shadow-xl border-4 border-fuchsia-400">
+                                <span class="text-xs uppercase tracking-widest text-emerald-600 dark:text-emerald-400 font-extrabold mb-3">✅ Jawapan & Fakta KPM</span>
+                                <p id="fc-back-text" class="text-sm sm:text-base font-medium leading-relaxed text-slate-700 dark:text-slate-200"></p>
+                                <div id="fc-hint-text" class="mt-5 text-xs font-extrabold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-500/20 px-4 py-2 rounded-xl"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 mt-6">
+                        <button onclick="prevCard()" class="flex-1 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 font-extrabold text-sm hover:border-violet-400 transition-colors">← Sebelum</button>
+                        <button onclick="flipCard()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white font-extrabold text-sm shadow-md hover:scale-105 transition-transform">🔄 Pusing</button>
+                        <button onclick="nextCard()" class="flex-1 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 font-extrabold text-sm hover:border-violet-400 transition-colors">Seterus →</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 4: GARIS MASA KRONOLOGI ==================== -->
+            <section id="section-garis-masa" class="tab-section hidden animate-fade-in">
+                <div class="bg-white/95 dark:bg-slate-900/95 rounded-3xl p-5 md:p-7 shadow-sm border border-indigo-100 dark:border-slate-800 mb-6">
+                    <span class="inline-block px-3 py-1 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 text-xs font-extrabold mb-2">⏳ Kronologi Sejarah Malaysia</span>
+                    <h2 class="font-display text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">Garis Masa Interaktif (Prasejarah – 1928)</h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">Klik mana-mana era di sebelah kiri untuk membaca huraian ber-highlight dan impak sejarahnya.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-6 pl-6 sm:pl-8 border-l-4 border-fuchsia-300 dark:border-fuchsia-700 space-y-4" id="timeline-list">
+                        <!-- Populated dynamically -->
+                    </div>
+                    <div class="lg:col-span-6 lg:sticky lg:top-24">
+                        <div id="timeline-detail-card" class="bg-white/95 dark:bg-slate-900/95 rounded-3xl p-6 md:p-8 shadow-md border-2 border-fuchsia-200 dark:border-slate-800">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer (Desktop) -->
+        <footer class="hidden md:block mt-auto border-t border-indigo-100 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 py-5">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <p class="font-bold text-slate-700 dark:text-slate-200">🚀 Sejarah Pintar KSSM — Web App Pembelajaran Tingkatan 1–3</p>
+                <p>Kemajuan, XP & skor anda disimpan automatik dalam pelayar.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== MOBILE BOTTOM TAB BAR (APP SHELL) ==================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-indigo-100 dark:border-slate-800 px-2 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <div class="flex items-center justify-around">
+            <button onclick="switchTab('dashboard')" id="mnav-dashboard" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-bold transition-all min-w-[58px]">
+                <span class="text-lg leading-none mb-1">🏠</span><span>Utama</span>
+            </button>
+            <button onclick="switchTab('nota')" id="mnav-nota" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-bold transition-all min-w-[58px]">
+                <span class="text-lg leading-none mb-1">📖</span><span>Nota</span>
+            </button>
+            <button onclick="switchTab('kuiz')" id="mnav-kuiz" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-bold transition-all min-w-[58px]">
+                <span class="text-lg leading-none mb-1">🎯</span><span>SPM</span>
+            </button>
+            <button onclick="switchTab('kad')" id="mnav-kad" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-bold transition-all min-w-[58px]">
+                <span class="text-lg leading-none mb-1">🃏</span><span>Kad 3D</span>
+            </button>
+            <button onclick="switchTab('garis-masa')" id="mnav-garis-masa" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-bold transition-all min-w-[58px]">
+                <span class="text-lg leading-none mb-1">⏳</span><span>Masa</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // =========================================================================
+        // 1. CHEERFUL COLORFUL SVG ILLUSTRATIONS FOR ALL 26 CHAPTERS
+        // =========================================================================
+        function getChapterSVG(id) {
+            const pal = {
+                t1: { c1: '#6366f1', c2: '#38bdf8', accent: '#fde047' }, // Indigo -> Sky
+                t2: { c1: '#10b981', c2: '#06b6d4', accent: '#fef08a' }, // Emerald -> Cyan
+                t3: { c1: '#f97316', c2: '#ec4899', accent: '#fde047' }  // Orange -> Pink
+            };
+            const p = id.startsWith('T1') ? pal.t1 : id.startsWith('T2') ? pal.t2 : pal.t3;
+            const bg = `<defs>
+                <linearGradient id="g-${id}" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="${p.c1}"/><stop offset="100%" stop-color="${p.c2}"/>
+                </linearGradient>
+            </defs>
+            <rect width="400" height="165" rx="18" fill="url(#g-${id})"/>
+            <circle cx="370" cy="25" r="45" fill="#ffffff" opacity="0.12"/>
+            <circle cx="30" cy="145" r="35" fill="#ffffff" opacity="0.12"/>`;
+
+            const art = {
+                'T1B1': `${bg}
+                    <text x="200" y="26" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🔍 SUMBER & KAEDAH SEJARAH</text>
+                    <rect x="24" y="42" width="108" height="102" rx="14" fill="#fff" opacity="0.95"/>
+                    <text x="78" y="72" font-size="24" text-anchor="middle">🦴</text>
+                    <text x="78" y="96" fill="#4f46e5" font-size="11" font-weight="bold" text-anchor="middle">Sumber Primer</text>
+                    <text x="78" y="114" fill="#475569" font-size="9" text-anchor="middle">Fosil, Artifak,</text>
+                    <text x="78" y="128" fill="#475569" font-size="9" text-anchor="middle">Batu Bersurat</text>
+                    <rect x="146" y="42" width="108" height="102" rx="14" fill="#fff" opacity="0.95"/>
+                    <text x="200" y="72" font-size="24" text-anchor="middle">📚</text>
+                    <text x="200" y="96" fill="#0284c7" font-size="11" font-weight="bold" text-anchor="middle">Sekunder</text>
+                    <text x="200" y="114" fill="#475569" font-size="9" text-anchor="middle">Buku, Akhbar,</text>
+                    <text x="200" y="128" fill="#475569" font-size="9" text-anchor="middle">Majalah, Jurnal</text>
+                    <rect x="268" y="42" width="108" height="102" rx="14" fill="#fef08a"/>
+                    <text x="322" y="72" font-size="24" text-anchor="middle">⛏️</text>
+                    <text x="322" y="96" fill="#854d0e" font-size="11" font-weight="bold" text-anchor="middle">3 Kaedah</text>
+                    <text x="322" y="114" fill="#713f12" font-size="9" font-weight="bold" text-anchor="middle">Bertulis • Lisan</text>
+                    <text x="322" y="128" fill="#713f12" font-size="9" font-weight="bold" text-anchor="middle">Arkeologi</text>`,
+
+                'T1B2': `${bg}
+                    <text x="200" y="25" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🧊 ZAMAN AIR BATU & PENTAS SUNDA</text>
+                    <circle cx="330" cy="58" r="22" fill="#fde047"/>
+                    <polygon points="20,130 85,55 150,130" fill="#e0f2fe"/>
+                    <polygon points="95,130 175,45 255,130" fill="#ffffff"/>
+                    <rect x="15" y="126" width="370" height="26" rx="8" fill="#0369a1"/>
+                    <text x="200" y="143" fill="#fef08a" font-size="10.5" font-weight="bold" text-anchor="middle">Miosen → Pliosen → Pleistosen → Holosen</text>
+                    <text x="325" y="105" font-size="24" text-anchor="middle">🦣</text>`,
+
+                'T1B3': `${bg}
+                    <text x="200" y="25" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🔥 4 TAHAP ZAMAN PRASEJARAH</text>
+                    <line x1="45" y1="88" x2="355" y2="88" stroke="#fef08a" stroke-width="4" stroke-dasharray="6 4"/>
+                    <rect x="20" y="52" width="80" height="72" rx="14" fill="#fff"/><text x="60" y="80" font-size="22" text-anchor="middle">🪨</text><text x="60" y="102" fill="#4f46e5" font-size="10" font-weight="bold" text-anchor="middle">Paleolitik</text><text x="60" y="116" fill="#64748b" font-size="8" text-anchor="middle">Nomad & Gua</text>
+                    <rect x="113" y="52" width="80" height="72" rx="14" fill="#fff"/><text x="153" y="80" font-size="22" text-anchor="middle">🐟</text><text x="153" y="102" fill="#0284c7" font-size="10" font-weight="bold" text-anchor="middle">Mesolitik</text><text x="153" y="116" fill="#64748b" font-size="8" text-anchor="middle">Pinggir Laut</text>
+                    <rect x="206" y="52" width="80" height="72" rx="14" fill="#fff"/><text x="246" y="80" font-size="22" text-anchor="middle">🌾</text><text x="246" y="102" fill="#059669" font-size="10" font-weight="bold" text-anchor="middle">Neolitik</text><text x="246" y="116" fill="#64748b" font-size="8" text-anchor="middle">Menetap/Tani</text>
+                    <rect x="300" y="52" width="80" height="72" rx="14" fill="#fef08a"/><text x="340" y="80" font-size="22" text-anchor="middle">⚔️</text><text x="340" y="102" fill="#92400e" font-size="10" font-weight="bold" text-anchor="middle">Logam</text><text x="340" y="116" fill="#78350f" font-size="8" text-anchor="middle">Gangsa & Besi</text>`,
+
+                'T1B4': `${bg}
+                    <text x="200" y="25" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🏙️ CIRI-CIRI UTAMA TAMADUN</text>
+                    <circle cx="200" cy="92" r="34" fill="#fde047" stroke="#fff" stroke-width="3"/>
+                    <text x="200" y="96" fill="#713f12" font-size="11" font-weight="bold" text-anchor="middle">TAMADUN</text>
+                    <rect x="18" y="42" width="118" height="28" rx="10" fill="#fff"/><text x="77" y="60" fill="#4f46e5" font-size="9.5" font-weight="bold" text-anchor="middle">🌾 Pertanian & Dagang</text>
+                    <rect x="18" y="78" width="118" height="28" rx="10" fill="#fff"/><text x="77" y="96" fill="#4f46e5" font-size="9.5" font-weight="bold" text-anchor="middle">👑 Pemerintahan</text>
+                    <rect x="18" y="114" width="118" height="28" rx="10" fill="#fff"/><text x="77" y="132" fill="#4f46e5" font-size="9.5" font-weight="bold" text-anchor="middle">🏙️ Bandar Terancang</text>
+                    <rect x="264" y="42" width="118" height="28" rx="10" fill="#fff"/><text x="323" y="60" fill="#0284c7" font-size="9.5" font-weight="bold" text-anchor="middle">🕌 Agama & Budaya</text>
+                    <rect x="264" y="78" width="118" height="28" rx="10" fill="#fff"/><text x="323" y="96" fill="#0284c7" font-size="9.5" font-weight="bold" text-anchor="middle">✍️ Sistem Tulisan</text>
+                    <rect x="264" y="114" width="118" height="28" rx="10" fill="#fff"/><text x="323" y="132" fill="#0284c7" font-size="9.5" font-weight="bold" text-anchor="middle">🛠️ Pengkhususan</text>`,
+
+                'T1B5': `${bg}
+                    <text x="200" y="25" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🌊 4 TAMADUN AWAL LEMBAH SUNGAI</text>
+                    <rect x="18" y="45" width="84" height="98" rx="14" fill="#fff"/><text x="60" y="80" font-size="26" text-anchor="middle">🏛️</text><text x="60" y="106" fill="#4f46e5" font-size="10" font-weight="bold" text-anchor="middle">Mesopotamia</text><text x="60" y="122" fill="#64748b" font-size="8.5" text-anchor="middle">Sg. Tigris</text>
+                    <rect x="111" y="45" width="84" height="98" rx="14" fill="#fef08a"/><text x="153" y="80" font-size="26" text-anchor="middle">🔺</text><text x="153" y="106" fill="#854d0e" font-size="10" font-weight="bold" text-anchor="middle">Mesir Purba</text><text x="153" y="122" fill="#713f12" font-size="8.5" text-anchor="middle">Sg. Nil</text>
+                    <rect x="204" y="45" width="84" height="98" rx="14" fill="#fff"/><text x="246" y="80" font-size="26" text-anchor="middle">🧱</text><text x="246" y="106" fill="#0284c7" font-size="10" font-weight="bold" text-anchor="middle">Indus</text><text x="246" y="122" fill="#64748b" font-size="8.5" text-anchor="middle">Mohenjo-Daro</text>
+                    <rect x="297" y="45" width="84" height="98" rx="14" fill="#fff"/><text x="339" y="80" font-size="26" text-anchor="middle">🐉</text><text x="339" y="106" fill="#dc2626" font-size="10" font-weight="bold" text-anchor="middle">Huang He</text><text x="339" y="122" fill="#64748b" font-size="8.5" text-anchor="middle">Sg. Kuning</text>`,
+
+                'T1B6': `${bg}
+                    <text x="200" y="25" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🏛️ TAMADUN YUNANI & ROM</text>
+                    <rect x="24" y="42" width="165" height="104" rx="16" fill="#fff"/>
+                    <text x="106" y="76" font-size="28" text-anchor="middle">🗳️</text>
+                    <text x="106" y="102" fill="#4f46e5" font-size="12" font-weight="bold" text-anchor="middle">YUNANI (Athens)</text>
+                    <text x="106" y="122" fill="#475569" font-size="9.5" text-anchor="middle">Demokrasi • Olimpik</text>
+                    <rect x="210" y="42" width="165" height="104" rx="16" fill="#fef08a"/>
+                    <text x="292" y="76" font-size="28" text-anchor="middle">🏟️</text>
+                    <text x="292" y="102" fill="#854d0e" font-size="12" font-weight="bold" text-anchor="middle">ROM (Seni Bina)</text>
+                    <text x="292" y="122" fill="#713f12" font-size="9.5" text-anchor="middle">Colosseum • Akueduk</text>`,
+
+                'T1B7': `${bg}
+                    <text x="200" y="25" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🏯 TAMADUN INDIA & CHINA</text>
+                    <rect x="24" y="42" width="165" height="104" rx="16" fill="#fff"/>
+                    <text x="106" y="76" font-size="28" text-anchor="middle">☸️</text>
+                    <text x="106" y="102" fill="#ea580c" font-size="12" font-weight="bold" text-anchor="middle">INDIA (Maurya)</text>
+                    <text x="106" y="122" fill="#475569" font-size="9.5" text-anchor="middle">Asoka • Perang Kalinga</text>
+                    <rect x="210" y="42" width="165" height="104" rx="16" fill="#fef08a"/>
+                    <text x="292" y="76" font-size="28" text-anchor="middle">🧱</text>
+                    <text x="292" y="102" fill="#b91c1c" font-size="12" font-weight="bold" text-anchor="middle">CHINA (Qin & Han)</text>
+                    <text x="292" y="122" fill="#713f12" font-size="9.5" text-anchor="middle">Tembok Besar • Peperiksaan</text>`,
+
+                'T1B8': `${bg}
+                    <text x="200" y="25" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🕌 TAMADUN ISLAM & SUMBANGANNYA</text>
+                    <rect x="35" y="42" width="330" height="104" rx="18" fill="#fff" opacity="0.96"/>
+                    <text x="90" y="92" font-size="36" text-anchor="middle">🕌</text>
+                    <text x="235" y="70" fill="#059669" font-size="12.5" font-weight="bold" text-anchor="middle">Piagam Madinah (622 M)</text>
+                    <text x="235" y="92" fill="#334155" font-size="10" text-anchor="middle">📜 Perlembagaan Bertulis Pertama Dunia</text>
+                    <text x="235" y="112" fill="#334155" font-size="10" text-anchor="middle">🔬 Ibn Sina (Perubatan) • Al-Khwarizmi</text>
+                    <text x="235" y="130" fill="#4f46e5" font-size="9.5" font-weight="bold" text-anchor="middle">🏛️ Baitul Hikmah • Seni Bina Kubah</text>`,
+
+                // TINGKATAN 2
+                'T2B1': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">⛵ 7 KERAJAAN ALAM MELAYU</text>
+                    <rect x="18" y="42" width="84" height="44" rx="12" fill="#fff"/><text x="60" y="69" fill="#047857" font-size="10.5" font-weight="bold" text-anchor="middle">Funan</text>
+                    <rect x="111" y="42" width="84" height="44" rx="12" fill="#fff"/><text x="153" y="69" fill="#047857" font-size="10.5" font-weight="bold" text-anchor="middle">Champa</text>
+                    <rect x="204" y="42" width="84" height="44" rx="12" fill="#fef08a"/><text x="246" y="69" fill="#854d0e" font-size="10.5" font-weight="bold" text-anchor="middle">Srivijaya</text>
+                    <rect x="297" y="42" width="84" height="44" rx="12" fill="#fff"/><text x="339" y="69" fill="#047857" font-size="10.5" font-weight="bold" text-anchor="middle">Angkor</text>
+                    <rect x="52" y="98" width="90" height="44" rx="12" fill="#fff"/><text x="97" y="125" fill="#0284c7" font-size="10.5" font-weight="bold" text-anchor="middle">Majapahit</text>
+                    <rect x="154" y="98" width="90" height="44" rx="12" fill="#fef08a"/><text x="199" y="125" fill="#854d0e" font-size="10.5" font-weight="bold" text-anchor="middle">Kedah Tua</text>
+                    <rect x="256" y="98" width="96" height="44" rx="12" fill="#fff"/><text x="304" y="125" fill="#0284c7" font-size="10" font-weight="bold" text-anchor="middle">Gangga Nagara</text>`,
+
+                'T2B2': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">👑 PEMERINTAHAN & EKONOMI</text>
+                    <polygon points="100,44 35,142 165,142" fill="#fef08a" stroke="#fff" stroke-width="2"/>
+                    <text x="100" y="84" fill="#854d0e" font-size="11" font-weight="bold" text-anchor="middle">👑 RAJA</text>
+                    <text x="100" y="110" fill="#713f12" font-size="9.5" font-weight="bold" text-anchor="middle">Pembesar</text>
+                    <text x="100" y="132" fill="#713f12" font-size="9" text-anchor="middle">Rakyat</text>
+                    <rect x="188" y="44" width="188" height="98" rx="16" fill="#fff"/>
+                    <text x="282" y="70" fill="#047857" font-size="11" font-weight="bold" text-anchor="middle">Kegiatan Ekonomi Utama</text>
+                    <text x="282" y="94" fill="#334155" font-size="10" text-anchor="middle">🌾 Padi Sawah & Rempah</text>
+                    <text x="282" y="114" fill="#334155" font-size="10" text-anchor="middle">⛵ Pelabuhan Entrepot</text>
+                    <text x="282" y="132" fill="#334155" font-size="10" text-anchor="middle">🌲 Hasil Hutan & Laut</text>`,
+
+                'T2B3': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">✍️ SOSIOBUDAYA & TULISAN</text>
+                    <rect x="24" y="42" width="165" height="104" rx="16" fill="#fff"/>
+                    <text x="106" y="74" font-size="26" text-anchor="middle">📜</text>
+                    <text x="106" y="100" fill="#047857" font-size="11.5" font-weight="bold" text-anchor="middle">Bahasa & Tulisan</text>
+                    <text x="106" y="120" fill="#475569" font-size="9.5" text-anchor="middle">Pallava → Kawi → Jawi</text>
+                    <rect x="210" y="42" width="165" height="104" rx="16" fill="#fef08a"/>
+                    <text x="292" y="74" font-size="26" text-anchor="middle">🛕</text>
+                    <text x="292" y="100" fill="#854d0e" font-size="11.5" font-weight="bold" text-anchor="middle">Seni Bina & Candi</text>
+                    <text x="292" y="120" fill="#713f12" font-size="9.5" text-anchor="middle">Angkor Wat • Lembah Bujang</text>`,
+
+                'T2B4': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">✨ AGAMA & KEPERCAYAAN</text>
+                    <rect x="20" y="50" width="104" height="86" rx="14" fill="#fff"/>
+                    <text x="72" y="82" font-size="24" text-anchor="middle">🌿</text>
+                    <text x="72" y="106" fill="#334155" font-size="10" font-weight="bold" text-anchor="middle">Animisme &</text>
+                    <text x="72" y="120" fill="#334155" font-size="10" font-weight="bold" text-anchor="middle">Dinamisme</text>
+                    <text x="136" y="98" fill="#fef08a" font-size="18" font-weight="bold">➜</text>
+                    <rect x="150" y="50" width="100" height="86" rx="14" fill="#fff"/>
+                    <text x="200" y="82" font-size="24" text-anchor="middle">🪷</text>
+                    <text x="200" y="112" fill="#0284c7" font-size="10.5" font-weight="bold" text-anchor="middle">Hindu-Buddha</text>
+                    <text x="262" y="98" fill="#fef08a" font-size="18" font-weight="bold">➜</text>
+                    <rect x="276" y="50" width="104" height="86" rx="14" fill="#fef08a"/>
+                    <text x="328" y="82" font-size="24" text-anchor="middle">☪️</text>
+                    <text x="328" y="112" fill="#047857" font-size="12" font-weight="bold" text-anchor="middle">ISLAM</text>`,
+
+                'T2B5': `${bg}
+                    <text x="200" y="22" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">👑 KESULTANAN MELAYU MELAKA (1400)</text>
+                    <rect x="145" y="34" width="110" height="28" rx="10" fill="#fef08a"/>
+                    <text x="200" y="52" fill="#854d0e" font-size="11" font-weight="bold" text-anchor="middle">👑 SULTAN</text>
+                    <rect x="18" y="76" width="84" height="46" rx="10" fill="#fff"/><text x="60" y="103" fill="#047857" font-size="10" font-weight="bold" text-anchor="middle">Bendahara</text>
+                    <rect x="111" y="76" width="84" height="46" rx="10" fill="#fff"/><text x="153" y="98" fill="#047857" font-size="9.5" font-weight="bold" text-anchor="middle">Penghulu</text><text x="153" y="112" fill="#047857" font-size="9.5" font-weight="bold" text-anchor="middle">Bendahari</text>
+                    <rect x="204" y="76" width="84" height="46" rx="10" fill="#fff"/><text x="246" y="103" fill="#047857" font-size="10" font-weight="bold" text-anchor="middle">Temenggung</text>
+                    <rect x="297" y="76" width="84" height="46" rx="10" fill="#fff"/><text x="339" y="103" fill="#047857" font-size="10" font-weight="bold" text-anchor="middle">Laksamana</text>
+                    <text x="200" y="146" fill="#fef08a" font-size="10" font-weight="bold" text-anchor="middle">Sistem Pembesar Empat Lipatan • Hukum Kanun Melaka</text>`,
+
+                'T2B6': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">⚔️ JOHOR RIAU & PERANG TIGA SEGI</text>
+                    <polygon points="200,48 100,122 300,122" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="6 4"/>
+                    <rect x="150" y="38" width="100" height="28" rx="10" fill="#fef08a"/><text x="200" y="56" fill="#854d0e" font-size="11" font-weight="bold" text-anchor="middle">JOHOR</text>
+                    <rect x="52" y="106" width="100" height="28" rx="10" fill="#fff"/><text x="102" y="124" fill="#dc2626" font-size="11" font-weight="bold" text-anchor="middle">PORTUGIS</text>
+                    <rect x="248" y="106" width="100" height="28" rx="10" fill="#fff"/><text x="298" y="124" fill="#2563eb" font-size="11" font-weight="bold" text-anchor="middle">ACHEH</text>
+                    <text x="200" y="152" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">📖 Karya Agung: Sulalatus Salatin (Tun Seri Lanang)</text>`,
+
+                'T2B7': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🏰 PAHANG, PERAK, TERENGGANU, SELANGOR</text>
+                    <rect x="18" y="46" width="84" height="94" rx="14" fill="#fff"/><text x="60" y="78" font-size="22" text-anchor="middle">👑</text><text x="60" y="104" fill="#047857" font-size="10" font-weight="bold" text-anchor="middle">PAHANG</text><text x="60" y="120" fill="#64748b" font-size="8.5" text-anchor="middle">Warisan Melaka</text>
+                    <rect x="111" y="46" width="84" height="94" rx="14" fill="#fef08a"/><text x="153" y="78" font-size="22" text-anchor="middle">🔄</text><text x="153" y="104" fill="#854d0e" font-size="10" font-weight="bold" text-anchor="middle">PERAK</text><text x="153" y="120" fill="#713f12" font-size="8.5" text-anchor="middle">Sistem Giliran</text>
+                    <rect x="204" y="46" width="84" height="94" rx="14" fill="#fff"/><text x="246" y="78" font-size="22" text-anchor="middle">⛵</text><text x="246" y="104" fill="#0284c7" font-size="9.5" font-weight="bold" text-anchor="middle">TERENGGANU</text><text x="246" y="120" fill="#64748b" font-size="8.5" text-anchor="middle">Zainal Abidin I</text>
+                    <rect x="297" y="46" width="84" height="94" rx="14" fill="#fff"/><text x="339" y="78" font-size="22" text-anchor="middle">🛡️</text><text x="339" y="104" fill="#7c3aed" font-size="10" font-weight="bold" text-anchor="middle">SELANGOR</text><text x="339" y="120" fill="#64748b" font-size="8.5" text-anchor="middle">Raja Lumu</text>`,
+
+                'T2B8': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🌺 KEDAH, KELANTAN, N. SEMBILAN & PERLIS</text>
+                    <rect x="24" y="42" width="165" height="104" rx="16" fill="#fff"/>
+                    <text x="106" y="74" font-size="26" text-anchor="middle">🌼</text>
+                    <text x="106" y="100" fill="#047857" font-size="11" font-weight="bold" text-anchor="middle">Kedah, Kelantan, Perlis</text>
+                    <text x="106" y="120" fill="#475569" font-size="9.5" text-anchor="middle">Diplomasi & Bunga Emas</text>
+                    <rect x="210" y="42" width="165" height="104" rx="16" fill="#fef08a"/>
+                    <text x="292" y="74" font-size="26" text-anchor="middle">🏠</text>
+                    <text x="292" y="100" fill="#854d0e" font-size="11" font-weight="bold" text-anchor="middle">Negeri Sembilan</text>
+                    <text x="292" y="120" fill="#713f12" font-size="9.5" text-anchor="middle">Adat Perpatih (Demokrasi)</text>`,
+
+                'T2B9': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🎨 WARISAN KERAJAAN MELAYU</text>
+                    <rect x="20" y="48" width="84" height="90" rx="14" fill="#fff"/><text x="62" y="82" font-size="24" text-anchor="middle">⚖️</text><text x="62" y="114" fill="#047857" font-size="9.5" font-weight="bold" text-anchor="middle">Undang-Undang</text>
+                    <rect x="112" y="48" width="84" height="90" rx="14" fill="#fef08a"/><text x="154" y="82" font-size="24" text-anchor="middle">🥁</text><text x="154" y="114" fill="#854d0e" font-size="9.5" font-weight="bold" text-anchor="middle">Adat & Nobat</text>
+                    <rect x="204" y="48" width="84" height="90" rx="14" fill="#fff"/><text x="246" y="82" font-size="24" text-anchor="middle">📖</text><text x="246" y="114" fill="#0284c7" font-size="9.5" font-weight="bold" text-anchor="middle">Persuratan</text>
+                    <rect x="296" y="48" width="84" height="90" rx="14" fill="#fff"/><text x="338" y="82" font-size="24" text-anchor="middle">🧵</text><text x="338" y="114" fill="#db2777" font-size="9.5" font-weight="bold" text-anchor="middle">Songket/Seni</text>`,
+
+                'T2B10': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🦅 KEUNIKAN SARAWAK & SABAH</text>
+                    <rect x="24" y="42" width="165" height="104" rx="16" fill="#fff"/>
+                    <text x="106" y="74" font-size="26" text-anchor="middle">🦅</text>
+                    <text x="106" y="100" fill="#047857" font-size="11.5" font-weight="bold" text-anchor="middle">SARAWAK</text>
+                    <text x="106" y="120" fill="#475569" font-size="9.5" text-anchor="middle">Kesukuan & Kesultanan Brunei</text>
+                    <rect x="210" y="42" width="165" height="104" rx="16" fill="#fef08a"/>
+                    <text x="292" y="74" font-size="26" text-anchor="middle">🏔️</text>
+                    <text x="292" y="100" fill="#854d0e" font-size="11.5" font-weight="bold" text-anchor="middle">SABAH</text>
+                    <text x="292" y="120" fill="#713f12" font-size="9.5" text-anchor="middle">Ketua Bebas, Brunei & Sulu</text>`,
+
+                // TINGKATAN 3
+                'T3B1': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🚢 KEDATANGAN KUASA BARAT (3G)</text>
+                    <circle cx="85" cy="84" r="36" fill="#fef08a" stroke="#fff" stroke-width="3"/><text x="85" y="80" fill="#854d0e" font-size="12" font-weight="bold" text-anchor="middle">GOLD</text><text x="85" y="96" fill="#713f12" font-size="9" text-anchor="middle">💰 Kekayaan</text>
+                    <circle cx="200" cy="84" r="36" fill="#fff" stroke="#fde047" stroke-width="3"/><text x="200" y="80" fill="#db2777" font-size="12" font-weight="bold" text-anchor="middle">GLORY</text><text x="200" y="96" fill="#64748b" font-size="9" text-anchor="middle">👑 Kemegahan</text>
+                    <circle cx="315" cy="84" r="36" fill="#fff" stroke="#fde047" stroke-width="3"/><text x="315" y="80" fill="#ea580c" font-size="12" font-weight="bold" text-anchor="middle">GOSPEL</text><text x="315" y="96" fill="#64748b" font-size="9" text-anchor="middle">⛪ Agama</text>
+                    <text x="200" y="146" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">⚙️ Revolusi Perindustrian • Terusan Suez (1869)</text>`,
+
+                'T3B2': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">⚓ NEGERI-NEGERI SELAT (NNS 1826)</text>
+                    <rect x="24" y="46" width="106" height="68" rx="14" fill="#fff"/><text x="77" y="76" fill="#ea580c" font-size="11" font-weight="bold" text-anchor="middle">Pulau Pinang</text><text x="77" y="96" fill="#64748b" font-size="10" font-weight="bold" text-anchor="middle">1786</text>
+                    <rect x="147" y="46" width="106" height="68" rx="14" fill="#fef08a"/><text x="200" y="76" fill="#854d0e" font-size="11" font-weight="bold" text-anchor="middle">Singapura</text><text x="200" y="96" fill="#713f12" font-size="10" font-weight="bold" text-anchor="middle">1819</text>
+                    <rect x="270" y="46" width="106" height="68" rx="14" fill="#fff"/><text x="323" y="76" fill="#db2777" font-size="11" font-weight="bold" text-anchor="middle">Melaka</text><text x="323" y="96" fill="#64748b" font-size="10" font-weight="bold" text-anchor="middle">1824</text>
+                    <text x="200" y="142" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">📜 Perjanjian Inggeris-Belanda 1824 (Alam Melayu Terbahagi 2)</text>`,
+
+                'T3B3': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🏛️ NEGERI MELAYU BERSEKUTU (NNMB 1896)</text>
+                    <rect x="18" y="48" width="84" height="60" rx="12" fill="#fff"/><text x="60" y="83" fill="#ea580c" font-size="11" font-weight="bold" text-anchor="middle">PERAK</text>
+                    <rect x="111" y="48" width="84" height="60" rx="12" fill="#fef08a"/><text x="153" y="83" fill="#854d0e" font-size="11" font-weight="bold" text-anchor="middle">SELANGOR</text>
+                    <rect x="204" y="48" width="84" height="60" rx="12" fill="#fff"/><text x="246" y="83" fill="#db2777" font-size="10" font-weight="bold" text-anchor="middle">N. SEMBILAN</text>
+                    <rect x="297" y="48" width="84" height="60" rx="12" fill="#fef08a"/><text x="339" y="83" fill="#854d0e" font-size="11" font-weight="bold" text-anchor="middle">PAHANG</text>
+                    <text x="200" y="138" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">📜 Perjanjian Pangkor 1874 → Sistem Residen → Residen Jeneral</text>`,
+
+                'T3B4': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">👑 NEGERI MELAYU TIDAK BERSEKUTU (NNMTB)</text>
+                    <rect x="18" y="48" width="68" height="58" rx="12" fill="#fff"/><text x="52" y="81" fill="#ea580c" font-size="10" font-weight="bold" text-anchor="middle">Perlis</text>
+                    <rect x="92" y="48" width="68" height="58" rx="12" fill="#fff"/><text x="126" y="81" fill="#ea580c" font-size="10" font-weight="bold" text-anchor="middle">Kedah</text>
+                    <rect x="166" y="48" width="68" height="58" rx="12" fill="#fff"/><text x="200" y="81" fill="#ea580c" font-size="10" font-weight="bold" text-anchor="middle">Kelantan</text>
+                    <rect x="240" y="48" width="68" height="58" rx="12" fill="#fff"/><text x="274" y="81" fill="#ea580c" font-size="9" font-weight="bold" text-anchor="middle">Terengganu</text>
+                    <rect x="314" y="48" width="68" height="58" rx="12" fill="#fef08a"/><text x="348" y="81" fill="#854d0e" font-size="10" font-weight="bold" text-anchor="middle">Johor</text>
+                    <text x="200" y="138" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">📜 Perjanjian Bangkok 1909 • Penasihat British (Autonomi Sultan)</text>`,
+
+                'T3B5': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🏛️ PENTADBIRAN BARAT DI SARAWAK & SABAH</text>
+                    <rect x="24" y="42" width="165" height="104" rx="16" fill="#fff"/>
+                    <text x="106" y="74" font-size="26" text-anchor="middle">🎩</text>
+                    <text x="106" y="100" fill="#ea580c" font-size="11" font-weight="bold" text-anchor="middle">Dinasti Brooke</text>
+                    <text x="106" y="120" fill="#475569" font-size="9.5" text-anchor="middle">James • Charles • Vyner</text>
+                    <rect x="210" y="42" width="165" height="104" rx="16" fill="#fef08a"/>
+                    <text x="292" y="74" font-size="26" text-anchor="middle">📜</text>
+                    <text x="292" y="100" fill="#854d0e" font-size="11" font-weight="bold" text-anchor="middle">SBUB (Sabah)</text>
+                    <text x="292" y="120" fill="#713f12" font-size="9.5" text-anchor="middle">Piagam Diraja 1881</text>`,
+
+                'T3B6': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🚂 KESAN EKONOMI & SOSIAL BARAT</text>
+                    <rect x="22" y="44" width="110" height="100" rx="14" fill="#fff"/><text x="77" y="78" font-size="24" text-anchor="middle">⛏️</text><text x="77" y="104" fill="#ea580c" font-size="10.5" font-weight="bold" text-anchor="middle">Ekonomi</text><text x="77" y="122" fill="#475569" font-size="9" text-anchor="middle">Timah & Getah</text>
+                    <rect x="145" y="44" width="110" height="100" rx="14" fill="#fef08a"/><text x="200" y="78" font-size="24" text-anchor="middle">🚂</text><text x="200" y="104" fill="#854d0e" font-size="10.5" font-weight="bold" text-anchor="middle">Infrastruktur</text><text x="200" y="122" fill="#713f12" font-size="9" text-anchor="middle">Kereta Api 1885</text>
+                    <rect x="268" y="44" width="110" height="100" rx="14" fill="#fff"/><text x="323" y="78" font-size="24" text-anchor="middle">🏫</text><text x="323" y="104" fill="#db2777" font-size="10.5" font-weight="bold" text-anchor="middle">Sosial</text><text x="323" y="122" fill="#475569" font-size="9" text-anchor="middle">Majmuk & Vernakular</text>`,
+
+                'T3B7': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🔥 PENENTANGAN MASYARAKAT TEMPATAN</text>
+                    <rect x="22" y="44" width="110" height="44" rx="12" fill="#fff"/><text x="77" y="70" fill="#dc2626" font-size="10" font-weight="bold" text-anchor="middle">Dol Said • Y. Antah</text>
+                    <rect x="145" y="44" width="110" height="44" rx="12" fill="#fef08a"/><text x="200" y="70" fill="#854d0e" font-size="9.5" font-weight="bold" text-anchor="middle">Dato' Maharaja Lela</text>
+                    <rect x="268" y="44" width="110" height="44" rx="12" fill="#fff"/><text x="323" y="70" fill="#dc2626" font-size="10" font-weight="bold" text-anchor="middle">Dato' Bahaman</text>
+                    <rect x="22" y="100" width="110" height="44" rx="12" fill="#fef08a"/><text x="77" y="126" fill="#854d0e" font-size="10" font-weight="bold" text-anchor="middle">Rentap • S. Masahor</text>
+                    <rect x="145" y="100" width="110" height="44" rx="12" fill="#fff"/><text x="200" y="126" fill="#db2777" font-size="10" font-weight="bold" text-anchor="middle">Mat Salleh (Sabah)</text>
+                    <rect x="268" y="100" width="110" height="44" rx="12" fill="#fef08a"/><text x="323" y="126" fill="#854d0e" font-size="9.5" font-weight="bold" text-anchor="middle">Tok Janggut • H.A.R.L</text>`,
+
+                'T3B8': `${bg}
+                    <text x="200" y="24" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🧠 KEBIJAKSANAAN RAJA & PEMBESAR</text>
+                    <rect x="24" y="42" width="165" height="104" rx="16" fill="#fef08a"/>
+                    <text x="106" y="74" font-size="26" text-anchor="middle">📜</text>
+                    <text x="106" y="100" fill="#854d0e" font-size="11" font-weight="bold" text-anchor="middle">Perlembagaan Bertulis</text>
+                    <text x="106" y="120" fill="#713f12" font-size="9.5" text-anchor="middle">Johor 1895 • Terengganu 1911</text>
+                    <rect x="210" y="42" width="165" height="104" rx="16" fill="#fff"/>
+                    <text x="292" y="74" font-size="26" text-anchor="middle">🤝</text>
+                    <text x="292" y="100" fill="#ea580c" font-size="11" font-weight="bold" text-anchor="middle">Diplomasi & Moden</text>
+                    <text x="292" y="120" fill="#475569" font-size="9.5" text-anchor="middle">Sultan Abu Bakar • Terusan WMS</text>`
+            };
+            return `<svg viewBox="0 0 400 165" class="w-full h-auto rounded-2xl shadow-sm">${art[id] || bg}</svg>`;
+        }
+
+        // =========================================================================
+        // 2. DATA NOTA KSSM (26 BAB LENGKAP DENGAN HIGHLIGHT WARNA)
+        // =========================================================================
+        const NOTES_DATA = [
+            // --- TINGKATAN 1 ---
+            {
+                id: 'T1B1', form: 1, bab: 'Bab 1', title: 'Mengenali Sejarah',
+                facts: [
+                    'Istilah sejarah berasal daripada perkataan Arab <span class="hl-pink">"syajaratun"</span> (pokok/salasilah). <span class="hl-green">Herodotus</span> mentakrifkan sejarah sebagai penceritaan tindakan manusia.',
+                    '<span class="hl-green">Ibn Khaldun</span> menyatakan sejarah membicarakan <span class="hl-yellow">masyarakat manusia dan perubahan sifat masyarakat</span>.',
+                    'Terbahagi kepada <span class="hl-pink">Sumber Primer</span> (<span class="hl-yellow">belum diolah</span>: fosil, artifak, batu bersurat) dan <span class="hl-pink">Sumber Sekunder</span> (<span class="hl-yellow">telah diolah</span>: buku, akhbar, majalah).',
+                    '3 Kaedah penyelidikan sejarah: <span class="hl-blue">Kaedah Bertulis</span>, <span class="hl-blue">Kaedah Lisan</span> (temu bual), dan <span class="hl-blue">Kaedah Arkeologi</span> (<span class="hl-pink">ekskavasi</span>).'
+                ],
+                keywords: ['Syajaratun', 'Herodotus', 'Ibn Khaldun', 'Sumber Primer', 'Ekskavasi'],
+                mnemonic: '3 Kaedah Penyelidikan = B.L.A (Bertulis, Lisan, Arkeologi).'
+            },
+            {
+                id: 'T1B2', form: 1, bab: 'Bab 2', title: 'Zaman Air Batu',
+                facts: [
+                    'Zaman Air Batu ialah garis masa geologi apabila <span class="hl-yellow">suhu bumi menurun dan air laut membeku menjadi glasier</span>.',
+                    '4 Tahap Zaman Air Batu: <span class="hl-pink">Miosen</span>, <span class="hl-pink">Pliosen</span>, <span class="hl-pink">Pleistosen</span>, dan <span class="hl-pink">Holosen</span>.',
+                    'Pencairan air batu pada <span class="hl-green">Zaman Holosen</span> menenggelamkan <span class="hl-blue">Pentas Sunda</span> dan membentuk pulau-pulau di Asia Tenggara.',
+                    'Kesan: Paras air laut meningkat <span class="hl-green">100–120 meter</span> dan kepupusan haiwan seperti <span class="hl-yellow">mamot dan harimau bertaring lengkung</span>.'
+                ],
+                keywords: ['Miosen', 'Pliosen', 'Pleistosen', 'Holosen', 'Pentas Sunda'],
+                mnemonic: '4 Tahap Air Batu = M.P.P.H (Makan Pisang Panas Hangat).'
+            },
+            {
+                id: 'T1B3', form: 1, bab: 'Bab 3', title: 'Zaman Prasejarah',
+                facts: [
+                    'Terbahagi kepada 4 zaman: <span class="hl-pink">Paleolitik</span>, <span class="hl-pink">Mesolitik</span>, <span class="hl-pink">Neolitik</span>, dan <span class="hl-pink">Zaman Logam</span>.',
+                    'Paleolitik: Hidup <span class="hl-yellow">berpindah-randah (nomad)</span>, tinggal di gua (<span class="hl-blue">Kota Tampan, Gua Niah</span>), guna alat batu ringkas.',
+                    'Neolitik: Mula <span class="hl-yellow">hidup menetap, bercucuk tanam, menternak, membuat tembikar</span>, dan mengamalkan <span class="hl-pink">sistem barter</span>.',
+                    'Zaman Logam: Menggunakan teknologi <span class="hl-yellow">peleburan gangsa dan besi</span> serta perdagangan maritim.'
+                ],
+                keywords: ['Paleolitik', 'Neolitik', 'Nomad', 'Sistem Barter', 'Gua Niah'],
+                mnemonic: 'Urutan Prasejarah = Pa-Me-Ne-Lo (Paleolitik, Mesolitik, Neolitik, Logam).'
+            },
+            {
+                id: 'T1B4', form: 1, bab: 'Bab 4', title: 'Mengenali Tamadun',
+                facts: [
+                    'Dalam bahasa Arab, tamadun berasal daripada <span class="hl-pink">"mudun", "madain", dan "madana"</span> (<span class="hl-yellow">tinggi budi bahasa & pembukaan bandar</span>).',
+                    'Dalam bahasa Inggeris, <span class="hl-pink">"civilisation"</span> merujuk kepada <span class="hl-yellow">pembangunan bandar dan kemajuan material</span>.',
+                    'Ciri tamadun awal: <span class="hl-blue">Pertanian & perdagangan</span>, <span class="hl-yellow">sistem pemerintahan</span>, <span class="hl-blue">pembentukan bandar</span>, <span class="hl-pink">pengkhususan kerja</span>, agama, dan tulisan.'
+                ],
+                keywords: ['Mudun', 'Civilisation', 'Organisasi Sosial', 'Pengkhususan Kerja'],
+                mnemonic: 'Ciri Tamadun = P.A.T.B.O (Pemerintahan, Agama, Tulisan, Bandar, Organisasi).'
+            },
+            {
+                id: 'T1B5', form: 1, bab: 'Bab 5', title: 'Tamadun Awal Dunia',
+                facts: [
+                    '4 Tamadun Awal lahir di <span class="hl-yellow">lembah sungai subur</span>: <span class="hl-blue">Mesopotamia</span> (Sg. Tigris), <span class="hl-blue">Mesir Purba</span> (Sg. Nil), <span class="hl-blue">Indus</span>, dan <span class="hl-blue">Huang He</span>.',
+                    'Mesopotamia: <span class="hl-pink">Ziggurat</span>, tulisan <span class="hl-pink">Cuneiform</span>, dan <span class="hl-yellow">Kod Undang-Undang Hammurabi</span>.',
+                    'Mesir Purba: <span class="hl-green">Firaun</span>, Piramid, tulisan <span class="hl-pink">Hieroglif</span>, kertas papirus, dan ilmu perubatan (mumia).',
+                    'Indus: Bandar terancang <span class="hl-blue">Mohenjo-Daro & Harappa</span>. Huang He: Sistem dinasti (<span class="hl-green">Xia, Shang, Zhou</span>) dan sutera.'
+                ],
+                keywords: ['Sg. Nil', 'Mohenjo-Daro', 'Hieroglif', 'Cuneiform', 'Ziggurat'],
+                mnemonic: '4 Tamadun = M.M.I.H (Mesopotamia, Mesir, Indus, Huang He).'
+            },
+            {
+                id: 'T1B6', form: 1, bab: 'Bab 6', title: 'Peningkatan Tamadun Yunani & Rom',
+                facts: [
+                    'Tamadun Yunani terkenal dengan Negara Kota (<span class="hl-pink">Polis</span>) seperti <span class="hl-blue">Athens</span> (<span class="hl-yellow">sistem Demokrasi</span>) dan <span class="hl-blue">Sparta</span> (ketenteraan).',
+                    'Tokoh falsafah Yunani: <span class="hl-green">Socrates, Plato, Aristotle</span>. <span class="hl-yellow">Sukan Olimpik</span> bermula di Yunani.',
+                    'Tamadun Rom terkenal dengan sistem <span class="hl-pink">Republik</span> dan seni bina hebat: <span class="hl-blue">Colosseum</span>, <span class="hl-blue">Pantheon</span>, dan <span class="hl-pink">Akueduk</span> (saliran air).'
+                ],
+                keywords: ['Polis', 'Demokrasi Athens', 'Sparta', 'Colosseum', 'Akueduk'],
+                mnemonic: 'Seni Bina Rom = C.P.A (Colosseum, Pantheon, Akueduk).'
+            },
+            {
+                id: 'T1B7', form: 1, bab: 'Bab 7', title: 'Peningkatan Tamadun India & China',
+                facts: [
+                    'Tamadun India: Dinasti Maurya (<span class="hl-green">Chandragupta & Asoka</span>). Selepas <span class="hl-pink">Perang Kalinga</span>, <span class="hl-yellow">Asoka menyebarkan agama Buddha secara aman</span>.',
+                    '<span class="hl-green">Zaman Gupta</span> dikenali sebagai Zaman Keemasan India (<span class="hl-yellow">angka sifar</span>, astronomi).',
+                    'Tamadun China: Dinasti Qin (<span class="hl-green">Maharaja Shi Huangdi</span>) membina <span class="hl-blue">Tembok Besar China</span>.',
+                    'Dinasti Han memperkenalkan <span class="hl-pink">Sistem Peperiksaan Perkhidmatan Awam</span> berasaskan ajaran <span class="hl-green">Confucius</span>.'
+                ],
+                keywords: ['Asoka', 'Perang Kalinga', 'Shi Huangdi', 'Tembok Besar', 'Confucius'],
+                mnemonic: 'India = Maurya (Asoka) & Gupta. China = Qin (Tembok) & Han (Peperiksaan).'
+            },
+            {
+                id: 'T1B8', form: 1, bab: 'Bab 8', title: 'Tamadun Islam & Sumbangannya',
+                facts: [
+                    'Lahir di Semenanjung Tanah Arab menggantikan <span class="hl-pink">Zaman Jahiliah</span> melalui dakwah <span class="hl-green">Nabi Muhammad SAW</span>.',
+                    'Hijrah ke Madinah (<span class="hl-green">622 M</span>) membawa kepada <span class="hl-pink">Piagam Madinah</span> (<span class="hl-yellow">perlembagaan bertulis pertama di dunia</span>).',
+                    'Pemerintahan diteruskan oleh <span class="hl-green">Khulafa al-Rasyidin</span>, Bani Umaiyah, Bani Abbasiyah (<span class="hl-blue">Baitul Hikmah</span>), dan Turki Uthmaniyah.',
+                    'Tokoh ilmuwan: <span class="hl-green">Ibn Sina</span> (perubatan) dan <span class="hl-green">al-Khwarizmi</span> (algebra).'
+                ],
+                keywords: ['Jahiliah', 'Hijrah 622M', 'Piagam Madinah', 'Baitul Hikmah', 'Ibn Sina'],
+                mnemonic: '4 Khulafa = A.U.U.A (Abu Bakar, Umar, Uthman, Ali).'
+            },
+
+            // --- TINGKATAN 2 ---
+            {
+                id: 'T2B1', form: 2, bab: 'Bab 1', title: 'Kerajaan Alam Melayu',
+                facts: [
+                    '7 Kerajaan masyhur: <span class="hl-blue">Funan, Champa, Srivijaya, Angkor, Majapahit, Kedah Tua, dan Gangga Nagara</span>.',
+                    '<span class="hl-green">Funan (abad 1M)</span>: Kerajaan terawal di Lembah Sg. Mekong, pelabuhan <span class="hl-blue">Oc Eo</span>.',
+                    '<span class="hl-green">Srivijaya (abad 7M)</span>: Berpusat di <span class="hl-blue">Palembang</span>, menguasai Selat Melaka dan pusat pengajian Buddha.',
+                    '<span class="hl-green">Angkor (abad 9M)</span>: Terkenal dengan sistem pengairan <span class="hl-pink">Baray</span> dan binaan <span class="hl-blue">Angkor Wat</span>. <span class="hl-blue">Kedah Tua</span> di Lembah Bujang.'
+                ],
+                keywords: ['Funan', 'Srivijaya', 'Angkor', 'Baray', 'Kedah Tua'],
+                mnemonic: '7 Kerajaan = F.C.S.A.M.K.G (Funan, Champa, Srivijaya, Angkor, Majapahit, Kedah Tua, Gangga Nagara).'
+            },
+            {
+                id: 'T2B2', form: 2, bab: 'Bab 2', title: 'Sistem Pemerintahan & Kegiatan Ekonomi',
+                facts: [
+                    'Mengamalkan <span class="hl-yellow">sistem pemerintahan beraja</span> (<span class="hl-green">Raja</span> di puncak, dibantu pembesar pusat dan wilayah).',
+                    'Ekonomi utama: <span class="hl-yellow">Pertanian padi sawah, rempah-ratus</span> (bunga cengkih, buah pala), perdagangan maritim, dan hasil hutan/laut.',
+                    '<span class="hl-pink">Pelabuhan entrepot</span> menjadi tumpuan pedagang dari <span class="hl-blue">China, India, dan Arab</span>.'
+                ],
+                keywords: ['Sistem Beraja', 'Rempah-ratus', 'Pelabuhan Entrepot', 'Baray'],
+                mnemonic: 'Ekonomi Alam Melayu = P.P.H.L (Pertanian, Perdagangan, Hasil hutan/laut, Perlombongan).'
+            },
+            {
+                id: 'T2B3', form: 2, bab: 'Bab 3', title: 'Sosiobudaya Masyarakat Alam Melayu',
+                facts: [
+                    'Bahasa utama: <span class="hl-blue">Bahasa Sanskrit</span>, <span class="hl-blue">Bahasa Melayu Kuno</span>, dan Bahasa Jawa Kuno.',
+                    'Sistem tulisan: <span class="hl-pink">Tulisan Pallava</span>, <span class="hl-pink">Tulisan Kawi</span>, dan <span class="hl-pink">Tulisan Jawi</span> selepas kedatangan Islam.',
+                    'Persuratan: <span class="hl-yellow">Batu Bersurat Kedukan Bukit</span> dan karya sastera epik.',
+                    'Seni bina: Pembinaan candi (<span class="hl-blue">Angkor Wat, Candi Lembah Bujang</span>) dan kemahiran membuat kapal layar.'
+                ],
+                keywords: ['Tulisan Pallava', 'Tulisan Kawi', 'Tulisan Jawi', 'Candi Lembah Bujang'],
+                mnemonic: 'Evolusi Tulisan = Pa-Ka-Ja (Pallava → Kawi → Jawi).'
+            },
+            {
+                id: 'T2B4', form: 2, bab: 'Bab 4', title: 'Agama, Kepercayaan & Keunikan Warisan',
+                facts: [
+                    'Kepercayaan awal: <span class="hl-pink">Animisme</span> (<span class="hl-yellow">percaya setiap benda ada semangat</span>) dan <span class="hl-pink">Dinamisme</span> (kekuatan ghaib/mana).',
+                    'Penyebaran agama <span class="hl-blue">Hindu, Buddha, dan Islam</span> berlaku secara aman melalui pedagang, pendeta/ulama, dan pemerintah.',
+                    'Keunikan warisan: <span class="hl-yellow">Kebijaksanaan menjalin hubungan diplomatik</span> dan sikap <span class="hl-pink">toleransi beragama</span>.'
+                ],
+                keywords: ['Animisme', 'Dinamisme', 'Hindu-Buddha', 'Islam', 'Toleransi'],
+                mnemonic: '3 Tahap Kepercayaan = A.H.I (Animisme → Hindu-Buddha → Islam).'
+            },
+            {
+                id: 'T2B5', form: 2, bab: 'Bab 5', title: 'Kesultanan Melayu Melaka',
+                facts: [
+                    'Diasaskan oleh <span class="hl-green">Parameswara (1400)</span> di <span class="hl-yellow">lokasi strategik</span> (terlindung angin monsun, muara sungai dalam).',
+                    'Pentadbiran: <span class="hl-pink">Sistem Pembesar Empat Lipatan</span> (<span class="hl-green">Bendahara, Penghulu Bendahari, Temenggung, Laksamana</span>).',
+                    'Undang-undang: <span class="hl-pink">Hukum Kanun Melaka</span> (darat) dan <span class="hl-pink">Undang-Undang Laut Melaka</span> (kapal/perdagangan).',
+                    'Kejatuhan Melaka (<span class="hl-green">1511</span>) kepada Portugis berpunca daripada <span class="hl-yellow">masalah kepimpinan, perpaduan, dan kelemahan strategi</span>.'
+                ],
+                keywords: ['Parameswara', 'Pembesar Empat Lipatan', 'Hukum Kanun Melaka', '1511'],
+                mnemonic: '4 Pembesar = B.P.T.L (Bendahara, Penghulu Bendahari, Temenggung, Laksamana).'
+            },
+            {
+                id: 'T2B6', form: 2, bab: 'Bab 6', title: 'Kesultanan Johor Riau',
+                facts: [
+                    'Diasaskan oleh <span class="hl-green">Sultan Alauddin Riayat Shah II (1528)</span> selepas kejatuhan Melaka.',
+                    'Menghadapi <span class="hl-pink">Perang Tiga Segi</span> (<span class="hl-yellow">Johor vs Portugis vs Acheh</span>) selama 100 tahun.',
+                    'Berjaya menewaskan Portugis di Melaka pada <span class="hl-green">1641</span> dengan bantuan <span class="hl-blue">Belanda</span>.',
+                    'Pusat persuratan Melayu melahirkan <span class="hl-pink">Sulalatus Salatin</span> (<span class="hl-green">Tun Seri Lanang</span>) dan Hikayat Hang Tuah.'
+                ],
+                keywords: ['Perang Tiga Segi', 'Sulalatus Salatin', 'Tun Seri Lanang', '1641'],
+                mnemonic: 'Perang Tiga Segi = J.P.A (Johor, Portugis, Acheh).'
+            },
+            {
+                id: 'T2B7', form: 2, bab: 'Bab 7', title: 'Kesultanan Pahang, Perak, Terengganu & Selangor',
+                facts: [
+                    '<span class="hl-blue">Pahang, Perak, dan Terengganu</span> merupakan warisan langsung Kesultanan Melayu Melaka dan Johor Riau.',
+                    'Perak memperkenalkan <span class="hl-pink">Sistem Penggiliran Takhta</span> (<span class="hl-yellow">Raja Di Hilir → Raja Bendahara → Raja Muda → Sultan</span>).',
+                    'Selangor diasaskan oleh <span class="hl-green">Raja Lumu (Sultan Salehuddin Shah)</span> daripada keturunan <span class="hl-blue">Bugis</span> pada <span class="hl-green">1766</span>.'
+                ],
+                keywords: ['Sistem Giliran Perak', 'Sultan Zainal Abidin I', 'Raja Lumu', 'Bugis'],
+                mnemonic: 'Giliran Perak = Di-Be-Mu-Sul (Di Hilir → Bendahara → Muda → Sultan).'
+            },
+            {
+                id: 'T2B8', form: 2, bab: 'Bab 8', title: 'Kerajaan Kedah, Kelantan, Negeri Sembilan & Perlis',
+                facts: [
+                    '<span class="hl-blue">Kedah</span> ialah kerajaan Melayu tertua (abad ke-7). <span class="hl-blue">Perlis</span> diiktiraf berdaulat di bawah <span class="hl-green">Raja Syed Hussin Jamalullail</span>.',
+                    '<span class="hl-blue">Kelantan</span> diasaskan oleh <span class="hl-green">Long Yunus</span>.',
+                    'Negeri Sembilan mengamalkan <span class="hl-pink">Adat Perpatih</span> bercorak <span class="hl-yellow">demokrasi: Undang Yang Empat melantik Yang di-Pertuan Besar</span>.',
+                    'Hubungan dengan Siam melibatkan penghantaran <span class="hl-pink">Bunga Emas</span> sebagai tanda persahabatan.'
+                ],
+                keywords: ['Long Yunus', 'Adat Perpatih', 'Undang Yang Empat', 'Bunga Emas'],
+                mnemonic: 'N9 = Adat Perpatih (Demokrasi dari bawah ke atas).'
+            },
+            {
+                id: 'T2B9', form: 2, bab: 'Bab 9', title: 'Warisan Kerajaan Melayu',
+                facts: [
+                    'Warisan perundangan: <span class="hl-pink">Undang-Undang 99 Perak</span>, Hukum Kanun Pahang, dan Undang-Undang Kedah.',
+                    'Adat istiadat diraja: Penggunaan <span class="hl-pink">nobat</span>, <span class="hl-yellow">bahasa istana, dan alat kebesaran</span> melambangkan kedaulatan.',
+                    'Kesenian & Persuratan: <span class="hl-blue">Pantun, syair, ukiran kayu, tenunan songket, dan batik</span>.'
+                ],
+                keywords: ['Undang-Undang 99 Perak', 'Nobat', 'Bahasa Istana', 'Songket'],
+                mnemonic: 'Warisan Melayu = U.A.P.K (Undang-undang, Adat, Persuratan, Kesenian).'
+            },
+            {
+                id: 'T2B10', form: 2, bab: 'Bab 10', title: 'Sarawak & Sabah',
+                facts: [
+                    'Sarawak mempunyai <span class="hl-pink">sistem pemerintahan kesukuan</span> (Iban, Bidayuh, Orang Ulu) dan pengaruh <span class="hl-blue">Kesultanan Brunei</span>.',
+                    'Sabah mempunyai sistem kesukuan, <span class="hl-pink">Ketua Bebas</span> (<span class="hl-green">Syarif Osman</span>), serta naungan <span class="hl-blue">Brunei</span> (barat) dan <span class="hl-blue">Kesultanan Sulu</span> (timur).',
+                    'Ekonomi: <span class="hl-yellow">Sara diri, perdagangan sarang burung, rotan</span>, dan hasil laut.'
+                ],
+                keywords: ['Sistem Kesukuan', 'Kesultanan Brunei', 'Kesultanan Sulu', 'Ketua Bebas'],
+                mnemonic: 'Sabah 3 Sistem = Ke-Bru-Su (Kesukuan, Brunei, Sulu).'
+            },
+
+            // --- TINGKATAN 3 ---
+            {
+                id: 'T3B1', form: 3, bab: 'Bab 1', title: 'Kedatangan Kuasa Barat',
+                facts: [
+                    'Faktor abad ke-16 (<span class="hl-pink">3G</span>): <span class="hl-yellow">Gold (kekayaan), Glory (kemegahan), Gospel (agama)</span>.',
+                    'Faktor abad ke-19: <span class="hl-pink">Revolusi Perindustrian</span> di Eropah (<span class="hl-yellow">memerlukan bijih timah, getah & pasaran baharu</span>).',
+                    'Pemangkin: Pembukaan <span class="hl-blue">Terusan Suez</span> (<span class="hl-green">1869</span>) <span class="hl-yellow">memendekkan jarak perjalanan</span>, ciptaan kapal wap, dan telegraf.',
+                    'Strategi Barat: <span class="hl-pink">Tipu helah, perjanjian, manipulasi, dan pajakan</span>.'
+                ],
+                keywords: ['3G', 'Revolusi Perindustrian', 'Terusan Suez 1869', 'Manipulasi'],
+                mnemonic: 'Faktor Barat = 3G + R.T.K (Revolusi Industri, Terusan Suez, Kapal Wap).'
+            },
+            {
+                id: 'T3B2', form: 3, bab: 'Bab 2', title: 'Pentadbiran Negeri-negeri Selat (NNS)',
+                facts: [
+                    'British menduduki <span class="hl-blue">Pulau Pinang</span> (<span class="hl-green">1786 - Francis Light</span>), <span class="hl-blue">Singapura</span> (<span class="hl-green">1819 - Stamford Raffles</span>), dan <span class="hl-blue">Melaka</span> (<span class="hl-green">1824</span>).',
+                    '<span class="hl-pink">Perjanjian Inggeris-Belanda 1824</span> <span class="hl-yellow">membahagikan Alam Melayu kepada dua lingkungan pengaruh</span> (British & Belanda).',
+                    '<span class="hl-pink">Negeri-negeri Selat (NNS)</span> dibentuk pada <span class="hl-green">1826</span> untuk menjimatkan kos pentadbiran.',
+                    'Pada <span class="hl-green">1867</span>, pentadbiran NNS dipindahkan ke <span class="hl-blue">Pejabat Tanah Jajahan di London</span>.'
+                ],
+                keywords: ['Francis Light', 'Stamford Raffles', 'Perjanjian 1824', 'NNS 1826'],
+                mnemonic: 'NNS = Pi-Si-Me (Pinang 1786, Singapura 1819, Melaka 1824 → Gabung 1826).'
+            },
+            {
+                id: 'T3B3', form: 3, bab: 'Bab 3', title: 'Pentadbiran Negeri-negeri Melayu Bersekutu (NNMB)',
+                facts: [
+                    'British campur tangan di <span class="hl-blue">Perak, Selangor, Negeri Sembilan, dan Pahang</span> kerana <span class="hl-yellow">kekayaan bijih timah dan ketidakstabilan politik</span>.',
+                    '<span class="hl-pink">Perjanjian Pangkor 1874</span> memulakan <span class="hl-pink">Sistem Residen</span> (<span class="hl-green">J.W.W. Birch</span>). <span class="hl-yellow">Nasihat Residen wajib dipatuhi KECUALI agama Islam & adat Melayu</span>.',
+                    '<span class="hl-pink">NNMB</span> ditubuhkan pada <span class="hl-green">1896</span> dengan pusat di <span class="hl-blue">Kuala Lumpur</span> di bawah Residen Jeneral (<span class="hl-green">Frank Swettenham</span>).'
+                ],
+                keywords: ['Perjanjian Pangkor 1874', 'Sistem Residen', 'J.W.W. Birch', 'NNMB 1896'],
+                mnemonic: '4 Negeri NNMB = Pe-Se-Ne-Pa (Perak, Selangor, Negeri Sembilan, Pahang).'
+            },
+            {
+                id: 'T3B4', form: 3, bab: 'Bab 4', title: 'Pentadbiran Negeri-negeri Melayu Tidak Bersekutu (NNMTB)',
+                facts: [
+                    'Terdiri daripada 5 negeri: <span class="hl-blue">Perlis, Kedah, Kelantan, Terengganu, dan Johor</span>.',
+                    '<span class="hl-pink">Perjanjian Bangkok 1909</span>: <span class="hl-yellow">Siam menyerahkan Perlis, Kedah, Kelantan, Terengganu kepada British tanpa berunding dengan Raja Melayu</span>.',
+                    '<span class="hl-blue">Johor</span> negeri terakhir menerima <span class="hl-pink">Penasihat British</span> (<span class="hl-green">1914</span>) kerana kebijaksanaan <span class="hl-green">Sultan Abu Bakar</span>.',
+                    'NNMTB mempunyai <span class="hl-yellow">autonomi lebih luas; kuasa pentadbiran kekal di tangan Sultan dan Menteri Besar</span>.'
+                ],
+                keywords: ['Perjanjian Bangkok 1909', 'Penasihat British', 'Autonomi', 'NNMTB'],
+                mnemonic: '5 Negeri NNMTB = Pe-Ke-Ke-Te-Jo (Perlis, Kedah, Kelantan, Terengganu, Johor).'
+            },
+            {
+                id: 'T3B5', form: 3, bab: 'Bab 5', title: 'Pentadbiran Barat di Sarawak & Sabah',
+                facts: [
+                    'Sarawak diperintah <span class="hl-pink">Dinasti Brooke</span> (Raja Putih): <span class="hl-green">James Brooke (1841), Charles Brooke, dan Vyner Brooke</span>.',
+                    'Sabah ditadbir oleh <span class="hl-pink">SBUB</span> yang memperoleh <span class="hl-yellow">Piagam Diraja</span> pada <span class="hl-green">1881</span>.',
+                    'SBUB mengekalkan <span class="hl-blue">Mahkamah Anak Negeri</span> dan <span class="hl-green">Ketua Anak Negeri (OKK)</span> untuk undang-undang adat.'
+                ],
+                keywords: ['Dinasti Brooke', 'Raja Putih', 'SBUB', 'Piagam Diraja 1881'],
+                mnemonic: '3 Raja Putih = J.C.V (James, Charles, Vyner Brooke).'
+            },
+            {
+                id: 'T3B6', form: 3, bab: 'Bab 6', title: 'Kesan Pentadbiran Barat terhadap Ekonomi & Sosial',
+                facts: [
+                    'Ekonomi moden eksport: <span class="hl-yellow">Bijih timah (kapal korek)</span> dan <span class="hl-yellow">getah</span> (dipopularkan oleh <span class="hl-green">H.N. Ridley</span>).',
+                    'Infrastruktur: Landasan kereta api pertama (<span class="hl-blue">Taiping ke Port Weld</span>, <span class="hl-green">1885</span>).',
+                    'Kesan sosial: Kemasukan buruh China (<span class="hl-pink">Sistem Kontrak</span>) dan India (<span class="hl-pink">Sistem Kangani</span>) membentuk <span class="hl-yellow">masyarakat majmuk</span>.',
+                    'Pendidikan: Kewujudan <span class="hl-pink">sekolah vernakular</span> (Melayu, Cina, Tamil, Inggeris) yang mengasingkan kaum.'
+                ],
+                keywords: ['H.N. Ridley', 'Taiping-Port Weld', 'Sistem Kangani', 'Sekolah Vernakular'],
+                mnemonic: 'Kesan Barat = E.I.M.V (Ekonomi, Infrastruktur, Majmuk, Vernakular).'
+            },
+            {
+                id: 'T3B7', form: 3, bab: 'Bab 7', title: 'Penentangan Masyarakat Tempatan',
+                facts: [
+                    'Sebab penentangan: <span class="hl-yellow">Kehilangan kuasa pembesar, campur tangan adat/agama, dan cukai baharu yang membebankan</span>.',
+                    'Semenanjung: <span class="hl-green">Dol Said</span> (Naning), <span class="hl-green">Dato\' Maharaja Lela</span> (Perak - bunuh Birch <span class="hl-green">1875</span>), <span class="hl-green">Dato\' Bahaman</span> (Pahang), <span class="hl-green">Tok Janggut</span> (Kelantan), <span class="hl-green">Haji Abdul Rahman Limbong</span> (Terengganu).',
+                    'Sarawak & Sabah: <span class="hl-green">Rentap</span> (<span class="hl-pink">"Agi Idup Agi Ngelaban"</span>), <span class="hl-green">Sharif Masahor</span>, dan <span class="hl-green">Mat Salleh</span> (Sabah).'
+                ],
+                keywords: ['Dol Said', 'Dato\' Maharaja Lela', 'Rentap', 'Mat Salleh', 'Tok Janggut'],
+                mnemonic: 'Sebab Penentangan = K.C.A (Kuasa hilang, Cukai tinggi, Adat dicampuri).'
+            },
+            {
+                id: 'T3B8', form: 3, bab: 'Bab 8', title: 'Kebijaksanaan Raja & Pembesar Melayu Menangani Cabaran Barat',
+                facts: [
+                    'Raja Melayu menggunakan <span class="hl-yellow">strategi diplomasi, perundangan, dan pemodenan</span> bagi mempertahankan kedaulatan.',
+                    '<span class="hl-green">Sultan Abu Bakar</span> menggubal <span class="hl-pink">Undang-Undang Tubuh Kerajaan Johor (1895)</span> — <span class="hl-yellow">perlembagaan bertulis pertama di Tanah Melayu</span>.',
+                    '<span class="hl-green">Sultan Zainal Abidin III</span> menggubal <span class="hl-pink">Undang-Undang Bagi Diri Kerajaan Terengganu (1911)</span>.',
+                    'Pembesar berwibawa: <span class="hl-green">Dato\' Wan Muhammad Saman</span> (membina <span class="hl-blue">Terusan Wan Mat Saman</span> di Kedah).'
+                ],
+                keywords: ['Undang-Undang Tubuh Johor 1895', 'Terengganu 1911', 'Sultan Abu Bakar', 'Diplomasi'],
+                mnemonic: '2 Perlembagaan Awal = Johor 1895 & Terengganu 1911.'
+            }
+        ];
+
+        // =========================================================================
+        // 3. BANK SOALAN OBJEKTIF (25 SOALAN LENGKAP DENGAN SUMBER, TINGKATAN, BAB)
+        // =========================================================================
+        const QUIZ_QUESTIONS = [
+            { q: "Apakah maksud perkataan 'syajaratun' dalam bahasa Arab yang menjadi asal usul istilah sejarah?", opts: ["Penceritaan kisah silam", "Pokok, salasilah atau keturunan", "Catatan peristiwa perang", "Ilmu mengkaji fosil"], ans: 1, form: 1, isSPM: false, chapterId: "T1B1", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 1: Mengenali Sejarah (Subtopik: Pengertian Sejarah)", exp: "Perkataan Arab <span class='hl-pink'>syajaratun</span> bermaksud <span class='hl-yellow'>pokok, salasilah, riwayat, keturunan, dan asal usul</span>." },
+            { q: "Manakah antara berikut merupakan contoh Sumber Primer dalam penyelidikan sejarah?", opts: ["Buku teks Sejarah Tingkatan 1", "Rencana akhbar tempatan", "Batu Bersurat Terengganu", "Ensiklopedia Sejarah Dunia"], ans: 2, form: 1, isSPM: false, chapterId: "T1B1", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 1: Mengenali Sejarah (Subtopik: Sumber Sejarah)", exp: "<span class='hl-pink'>Sumber primer</span> ialah <span class='hl-yellow'>sumber asli yang belum diolah atau dicetak</span> seperti fosil, artifak, dan <span class='hl-blue'>Batu Bersurat Terengganu</span>." },
+            { q: "Pencairan air batu pada Zaman Holosen telah menenggelamkan kawasan daratan luas di Asia Tenggara yang dikenali sebagai...", opts: ["Pentas Sunda", "Lembah Bujang", "Selat Melaka", "Dataran Tinggi Deccan"], ans: 0, form: 1, isSPM: false, chapterId: "T1B2", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 2: Zaman Air Batu (Subtopik: Kesan Perubahan)", exp: "<span class='hl-blue'>Pentas Sunda</span> merupakan tunjang kebenuaan di Asia Tenggara yang <span class='hl-yellow'>tenggelam akibat pencairan glasier</span> pada <span class='hl-green'>Zaman Holosen</span>." },
+            { q: "Apakah ciri utama kehidupan manusia pada Zaman Neolitik berbanding Zaman Paleolitik?", opts: ["Hidup secara nomad di dalam gua", "Mula hidup menetap, bercucuk tanam dan membuat tembikar", "Menggunakan alat batu kasar sahaja", "Mencipta senjata daripada besi dan gangsa"], ans: 1, form: 1, isSPM: false, chapterId: "T1B3", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 3: Zaman Prasejarah (Subtopik: Ciri Kehidupan)", exp: "<span class='hl-pink'>Zaman Neolitik</span> menyaksikan revolusi pertanian apabila manusia mula <span class='hl-yellow'>hidup menetap, bercucuk tanam, menternak, dan membuat tembikar</span>." },
+            { q: "Tamadun Indus terkenal dengan pembinaan bandar terancang yang canggih. Apakah nama dua bandar utama tersebut?", opts: ["Ur dan Uruk", "Memphis dan Thebes", "Mohenjo-Daro dan Harappa", "Athens dan Sparta"], ans: 2, form: 1, isSPM: false, chapterId: "T1B5", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 5: Tamadun Awal Dunia (Subtopik: Tamadun Indus)", exp: "<span class='hl-blue'>Mohenjo-Daro dan Harappa</span> terkenal dengan <span class='hl-yellow'>susun atur blok segi empat dan sistem paip serta kumbahan terancang</span>." },
+            { q: "Apakah sumbangan terbesar negara kota Athens dalam Tamadun Yunani kepada dunia moden?", opts: ["Sistem pemerintahan Demokrasi", "Pembinaan Tembok Besar", "Kod Undang-Undang Hammurabi", "Sistem Peperiksaan Perkhidmatan Awam"], ans: 0, form: 1, isSPM: false, chapterId: "T1B6", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 6: Peningkatan Tamadun Yunani & Rom (Subtopik: Pemerintahan)", exp: "Negara kota <span class='hl-blue'>Athens</span> memperkenalkan <span class='hl-yellow'>sistem Demokrasi langsung</span> di mana warganegara lelaki terlibat dalam membuat keputusan pentadbiran." },
+            { q: "Mengapakah Maharaja Asoka daripada Dinasti Maurya menukar dasar perluasan kuasa ketenteraan kepada penyebaran agama Buddha secara aman?", opts: ["Kekurangan dana ketenteraan", "Keinsafan selepas melihat kemusnahan besar dalam Perang Kalinga", "Tekanan daripada kerajaan Rom", "Perjanjian damai dengan Dinasti Qin"], ans: 1, form: 1, isSPM: false, chapterId: "T1B7", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 7: Peningkatan Tamadun India & China (Subtopik: Dinasti Maurya)", exp: "<span class='hl-pink'>Perang Kalinga</span> mengorbankan ratusan ribu nyawa, menyebabkan <span class='hl-green'>Maharaja Asoka</span> insaf dan <span class='hl-yellow'>menyebarkan ajaran Buddha secara aman</span>." },
+            { q: "Piagam Madinah yang digubal oleh Nabi Muhammad SAW pada tahun 622 Masihi merupakan peristiwa penting kerana...", opts: ["Perjanjian perdagangan pertama di Mekah", "Perlembagaan bertulis pertama di dunia yang menjamin hak masyarakat majmuk", "Dokumen penyerahan kuasa daripada empayar Parsi", "Undang-undang laut pertama di dunia Islam"], ans: 1, form: 1, isSPM: true, chapterId: "T1B8", source: "Buku Teks Sejarah KSSM (KPM) / Format Kertas 1 SPM", babInfo: "Bab 8: Tamadun Islam & Sumbangannya (Subtopik: Piagam Madinah)", exp: "<span class='hl-pink'>Piagam Madinah</span> (<span class='hl-green'>622 M</span>) ialah <span class='hl-yellow'>perlembagaan bertulis pertama di dunia</span> yang menyatukan penduduk Madinah berbilang kaum dan agama." },
+            { q: "Apakah kerajaan Alam Melayu terawal yang muncul di Lembah Sungai Mekong pada abad pertama Masihi?", opts: ["Kerajaan Srivijaya", "Kerajaan Majapahit", "Kerajaan Funan", "Kerajaan Kedah Tua"], ans: 2, form: 2, isSPM: false, chapterId: "T2B1", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 1: Kerajaan Alam Melayu (Subtopik: Kemasyhuran Kerajaan)", exp: "<span class='hl-blue'>Kerajaan Funan</span> merupakan <span class='hl-yellow'>kerajaan terawal di Alam Melayu</span> (<span class='hl-green'>abad 1M</span>) dengan pelabuhan utamanya <span class='hl-blue'>Oc Eo</span>." },
+            { q: "Apakah peranan utama 'Baray' yang dibina oleh pemerintah Kerajaan Angkor?", opts: ["Sebagai kubu pertahanan daripada serangan musuh", "Tempat penyimpanan air besar untuk pengairan pertanian padi", "Istana kediaman raja-raja Angkor", "Pelabuhan utama pedagang dari China"], ans: 1, form: 2, isSPM: false, chapterId: "T2B2", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 2: Sistem Pemerintahan & Ekonomi (Subtopik: Pertanian)", exp: "<span class='hl-pink'>Baray</span> ialah <span class='hl-yellow'>kolam takungan air besar untuk pengairan</span> yang membolehkan Angkor menuai padi 3 hingga 4 kali setahun." },
+            { q: "Dalam Sistem Pembesar Empat Lipatan Kesultanan Melayu Melaka, siapakah yang bertanggungjawab menjaga keselamatan kota dan ketenteraman awam di darat?", opts: ["Bendahara", "Penghulu Bendahari", "Temenggung", "Laksamana"], ans: 2, form: 2, isSPM: true, chapterId: "T2B5", source: "Buku Teks Sejarah KSSM (KPM) / Format Kertas 1 SPM", babInfo: "Bab 5: Kesultanan Melayu Melaka (Subtopik: Sistem Pentadbiran)", exp: "<span class='hl-green'>Temenggung</span> bertindak menjaga <span class='hl-yellow'>keselamatan kota dan ketenteraman awam di darat</span>, manakala <span class='hl-green'>Laksamana</span> menjaga keselamatan di laut." },
+            { q: "Apakah kepentingan Hukum Kanun Melaka dan Undang-Undang Laut Melaka dalam kegemilangan Kesultanan Melayu Melaka?", opts: ["Menentukan sempadan wilayah dengan Siam", "Menjamin keadilan, keamanan dan kelancaran aktiviti perdagangan", "Menghapuskan sistem pembesar tempatan", "Mewajibkan penggunaan mata wang Portugis"], ans: 1, form: 2, isSPM: true, chapterId: "T2B5", source: "Buku Teks Sejarah KSSM (KPM) / Format Kertas 1 SPM", babInfo: "Bab 5: Kesultanan Melayu Melaka (Subtopik: Undang-undang)", exp: "<span class='hl-pink'>Hukum Kanun Melaka</span> dan <span class='hl-pink'>Undang-Undang Laut Melaka</span> <span class='hl-yellow'>menjamin keadilan, keamanan, dan keyakinan pedagang asing</span>." },
+            { q: "Siapakah tiga pihak yang terlibat dalam 'Perang Tiga Segi' pada abad ke-16 dan ke-17?", opts: ["Melaka, Siam dan Belanda", "Johor, Portugis dan Acheh", "Perak, Bugis dan British", "Kedah, Siam dan Burma"], ans: 1, form: 2, isSPM: false, chapterId: "T2B6", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 6: Kesultanan Johor Riau (Subtopik: Cabaran Johor Riau)", exp: "<span class='hl-pink'>Perang Tiga Segi</span> berlaku antara <span class='hl-yellow'>Johor, Portugis (di Melaka), dan Acheh</span> selama 100 tahun bagi menguasai <span class='hl-blue'>Selat Melaka</span>." },
+            { q: "Bagaimanakah pelantikan Yang di-Pertuan Besar di Negeri Sembilan dilaksanakan mengikut Adat Perpatih?", opts: ["Diwarisi secara terus daripada bapa kepada anak sulung", "Dipilih oleh Undang Yang Empat", "Melalui sistem penggiliran antara empat keluarga diraja", "Dilantik oleh Sultan Melaka"], ans: 1, form: 2, isSPM: false, chapterId: "T2B8", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 8: Kerajaan Kedah, Kelantan, N9 & Perlis (Subtopik: Adat Perpatih)", exp: "<span class='hl-pink'>Adat Perpatih</span> mengamalkan unsur demokrasi di mana <span class='hl-yellow'>Undang Yang Empat memilih Yang di-Pertuan Besar</span>." },
+            { q: "Apakah keunikan sistem pewarisan takhta yang diamalkan oleh Kesultanan Perak?", opts: ["Sistem Pelantikan Umum", "Sistem Penggiliran (Raja Di Hilir → Raja Bendahara → Raja Muda → Sultan)", "Sistem Keturunan Sebelah Ibu", "Sistem Lantikan Pembesar"], ans: 1, form: 2, isSPM: false, chapterId: "T2B7", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 7: Kesultanan Pahang, Perak, Terengganu & Selangor", exp: "Kesultanan Perak mengamalkan <span class='hl-pink'>Sistem Penggiliran</span> (<span class='hl-yellow'>Raja Di Hilir → Raja Bendahara → Raja Muda → Sultan</span>) untuk mengelakkan perebutan kuasa." },
+            { q: "Apakah kesan utama pembukaan Terusan Suez pada tahun 1869 terhadap kedatangan kuasa Barat ke Asia Tenggara?", opts: ["Menghapuskan ancaman lanun di Selat Melaka", "Memendekkan jarak dan menjimatkan masa perjalanan antara Eropah dan Asia", "Menjadikan Belanda kuasa tunggal di Tanah Melayu", "Menghentikan Revolusi Perindustrian di Britain"], ans: 1, form: 3, isSPM: false, chapterId: "T3B1", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 1: Kedatangan Kuasa Barat (Subtopik: Faktor Kedatangan)", exp: "Pembukaan <span class='hl-blue'>Terusan Suez</span> (<span class='hl-green'>1869</span>) <span class='hl-yellow'>memendekkan jarak dan menjimatkan masa perjalanan</span> tanpa perlu mengelilingi benua Afrika." },
+            { q: "Apakah kesan paling besar Perjanjian Inggeris-Belanda 1824 (Perjanjian London) terhadap Alam Melayu?", opts: ["Pembentukan Negeri-negeri Melayu Bersekutu", "Alam Melayu terbahagi kepada dua lingkungan pengaruh kuasa Barat", "Penyerahan negeri-negeri utara kepada Siam", "Penghapusan sistem kesultanan di Singapura"], ans: 1, form: 3, isSPM: true, chapterId: "T3B2", source: "Buku Teks Sejarah KSSM (KPM) / Format Kertas 1 SPM", babInfo: "Bab 2: Pentadbiran NNS (Subtopik: Perjanjian London 1824)", exp: "<span class='hl-pink'>Perjanjian Inggeris-Belanda 1824</span> <span class='hl-yellow'>membahagikan Alam Melayu kepada pengaruh British (Tanah Melayu/Singapura) dan Belanda (Indonesia)</span>." },
+            { q: "Apakah syarat utama Perjanjian Pangkor 1874 yang mengubah landskap pentadbiran di Perak?", opts: ["Sultan Perak menyerahkan keseluruhan kuasa kepada Gabenor NNS", "Sultan menerima seorang Residen British yang nasihatnya mesti dipatuhi kecuali hal agama Islam dan adat Melayu", "Perak digabungkan terus ke dalam Negeri-negeri Selat", "British membina landasan kereta api dari Ipoh ke Singapura"], ans: 1, form: 3, isSPM: true, chapterId: "T3B3", source: "Buku Teks Sejarah KSSM (KPM) / Format Kertas 1 SPM", babInfo: "Bab 3: Pentadbiran NNMB (Subtopik: Perjanjian Pangkor 1874)", exp: "<span class='hl-pink'>Perjanjian Pangkor 1874</span> memperkenalkan <span class='hl-pink'>Sistem Residen</span> di mana <span class='hl-yellow'>nasihat Residen wajib dipatuhi KECUALI agama Islam & adat Melayu</span>." },
+            { q: "Negeri manakah yang membentuk Negeri-negeri Melayu Bersekutu (NNMB) pada tahun 1896?", opts: ["Pulau Pinang, Melaka, Singapura dan Perak", "Perak, Selangor, Negeri Sembilan dan Pahang", "Perlis, Kedah, Kelantan dan Terengganu", "Johor, Pahang, Selangor dan Melaka"], ans: 1, form: 3, isSPM: false, chapterId: "T3B3", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 3: Pentadbiran NNMB (Subtopik: Pembentukan NNMB)", exp: "<span class='hl-pink'>NNMB</span> (<span class='hl-green'>1896</span>) menggabungkan <span class='hl-blue'>Perak, Selangor, Negeri Sembilan, dan Pahang</span> di bawah seorang <span class='hl-yellow'>Residen Jeneral</span>." },
+            { q: "Mengapakah Raja-raja Melayu membantah Perjanjian Bangkok 1909?", opts: ["British mengenakan cukai tanah yang terlalu tinggi", "Siam menyerahkan Perlis, Kedah, Kelantan dan Terengganu kepada British tanpa berunding dengan Raja-raja Melayu", "British memansuhkan jawatan Menteri Besar", "Siam menuntut penghantaran Bunga Emas setiap bulan"], ans: 1, form: 3, isSPM: true, chapterId: "T3B4", source: "Buku Teks Sejarah KSSM (KPM) / Format Kertas 1 SPM", babInfo: "Bab 4: Pentadbiran NNMTB (Subtopik: Perjanjian Bangkok 1909)", exp: "<span class='hl-pink'>Perjanjian Bangkok 1909</span> ditandatangani antara British dan Siam <span class='hl-yellow'>tanpa berunding dengan Raja-raja Melayu terlibat</span>." },
+            { q: "Apakah perbezaan utama antara kedudukan Residen British di NNMB dengan Penasihat British di NNMTB?", opts: ["Penasihat British mempunyai kuasa mutlak berbanding Residen", "Di NNMTB, kuasa pentadbiran masih dipegang oleh Sultan dan Menteri Besar dengan autonomi lebih luas", "Residen British tidak dibenarkan tinggal di negeri Melayu", "Penasihat British hanya menguruskan hal ehwal ketenteraan"], ans: 1, form: 3, isSPM: false, chapterId: "T3B4", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 4: Pentadbiran NNMTB (Subtopik: Pentadbiran NNMTB)", exp: "NNMTB mengekalkan <span class='hl-yellow'>autonomi pentadbiran lebih luas di tangan Sultan dan Menteri Besar</span> berbanding NNMB yang berpusat di Kuala Lumpur." },
+            { q: "Apakah peristiwa yang membawa kepada pembunuhan Residen British pertama di Perak, J.W.W. Birch, di Pasir Salak pada tahun 1875?", opts: ["Perebutan lombong bijih timah di Larut", "Tindakan Birch mencampuri adat Melayu, memansuhkan kuasa pembesar dan mengenakan cukai baharu", "Serangan tentera Siam ke atas Perak", "Penolakan Birch terhadap pembinaan jalan raya"], ans: 1, form: 3, isSPM: true, chapterId: "T3B7", source: "Buku Teks Sejarah KSSM (KPM) / Format Kertas 1 SPM", babInfo: "Bab 7: Penentangan Masyarakat Tempatan (Subtopik: Dato' Maharaja Lela)", exp: "<span class='hl-green'>Dato' Maharaja Lela</span> menentang sikap <span class='hl-green'>J.W.W. Birch</span> yang <span class='hl-yellow'>mencampuri adat Melayu, memansuhkan kuasa pembesar, dan mengenakan cukai baharu</span>." },
+            { q: "Siapakah tokoh penentangan di Sarawak yang terkenal dengan slogan semangat juang 'Agi Idup Agi Ngelaban'?", opts: ["Sharif Masahor", "Mat Salleh", "Rentap", "Datu Patinggi Ali"], ans: 2, form: 3, isSPM: false, chapterId: "T3B7", source: "Buku Teks Sejarah KSSM (KPM)", babInfo: "Bab 7: Penentangan Masyarakat Tempatan (Subtopik: Penentangan di Sarawak)", exp: "<span class='hl-green'>Rentap</span> menentang <span class='hl-green'>James Brooke</span> di <span class='hl-blue'>Bukit Sadok</span> dengan slogan <span class='hl-pink'>'Agi Idup Agi Ngelaban'</span> (Selagi Hidup Selagi Berjuang)." },
+            { q: "Mengapakah Haji Abdul Rahman Limbong mengetuai kebangkitan tani di Terengganu pada tahun 1922 hingga 1928?", opts: ["Membantah pembinaan landasan kereta api", "Menentang pengenalan pas kebenaran membuka tanah dan cukai yang membebankan petani", "Menuntut jawatan Menteri Besar Terengganu", "Menentang kedatangan Syarikat Borneo Utara British"], ans: 1, form: 3, isSPM: true, chapterId: "T3B7", source: "Buku Teks Sejarah KSSM (KPM) / Format Kertas 1 SPM", babInfo: "Bab 7: Penentangan Masyarakat Tempatan (Subtopik: Kebangkitan Tani)", exp: "<span class='hl-green'>Haji Abdul Rahman Limbong</span> menentang <span class='hl-yellow'>pas kebenaran membuka tanah dan cukai</span> kerana menegaskan tanah ialah hak Allah." },
+            { q: "Apakah matlamat utama Sultan Abu Bakar menggubal Undang-Undang Tubuh Kerajaan Johor pada tahun 1895?", opts: ["Membolehkan British melantik Residen di Johor", "Memodenkan pentadbiran dan menyekat campur tangan serta penyerahan negeri kepada kuasa Barat", "Menyatukan Johor dengan Negeri-negeri Selat", "Memansuhkan sistem pemerintahan beraja di Johor"], ans: 1, form: 3, isSPM: true, chapterId: "T3B8", source: "Buku Teks Sejarah KSSM (KPM) / Format Kertas 1 SPM", babInfo: "Bab 8: Kebijaksanaan Raja & Pembesar Melayu (Subtopik: Perlembagaan Johor)", exp: "<span class='hl-pink'>Undang-Undang Tubuh Kerajaan Johor 1895</span> digubal oleh <span class='hl-green'>Sultan Abu Bakar</span> untuk <span class='hl-yellow'>memodenkan pentadbiran dan menyekat campur tangan British</span>." }
+        ];
+
+        // =========================================================================
+        // 4. SOALAN STRUKTUR & KBAT (8 SOALAN + TEXTAREA + SKEMA + SUMBER)
+        // =========================================================================
+        const STRUCTURED_QUESTIONS = [
+            {
+                id: 'S1', form: 1, chapterId: 'T1B5', tag: 'Tingkatan 1 • KBAT', marks: '4 Markah',
+                source: 'Buku Teks Sejarah KSSM (KPM) / Format Kertas 2 SPM',
+                babInfo: 'Bab 5: Tamadun Awal Dunia (Subtopik: Lokasi Lembah Sungai)',
+                question: 'Mengapakah tamadun-tamadun awal dunia seperti Mesopotamia, Mesir Purba, Indus, dan Huang He memilih lembah sungai sebagai lokasi petempatan? Berikan penjelasan anda.',
+                tip: 'Gunakan formula F + H + C (Fakta + Huraian + Contoh) untuk mendapat markah penuh 4/4.',
+                scheme: [
+                    '<span class="hl-pink">Fakta (1m):</span> <span class="hl-yellow">Kesuburan tanah</span> untuk aktiviti pertanian.',
+                    '<span class="hl-pink">Huraian (1m):</span> Mendapan lumpur (lanar) akibat banjir sungai menjadikan tanah sangat subur bagi penanaman bijirin.',
+                    '<span class="hl-pink">Fakta (1m):</span> <span class="hl-yellow">Bekalan air berterusan</span> serta kemudahan pengangkutan.',
+                    '<span class="hl-pink">Contoh (1m):</span> <span class="hl-blue">Sungai Nil</span> dan <span class="hl-blue">Sungai Tigris</span> membekalkan air harian, pengairan tanaman, serta laluan perdagangan.'
+                ]
+            },
+            {
+                id: 'S2', form: 2, chapterId: 'T2B5', tag: 'Tingkatan 2 • Format SPM', marks: '4 Markah',
+                source: 'Buku Teks Sejarah KSSM (KPM) / Format Kertas 2 SPM',
+                babInfo: 'Bab 5: Kesultanan Melayu Melaka (Subtopik: Faktor Kegemilangan)',
+                question: 'Kesultanan Melayu Melaka berjaya muncul sebagai pusat perdagangan antarabangsa yang unggul pada abad ke-15. Jelaskan dua faktor kegemilangan Melaka.',
+                tip: 'Nyatakan sekurang-kurangnya 2 fakta berbeza berserta huraian/contoh yang tepat.',
+                scheme: [
+                    '<span class="hl-pink">Fakta 1 (1m):</span> <span class="hl-yellow">Kedudukan geografi yang strategik</span> di laluan perdagangan Timur dan Barat.',
+                    '<span class="hl-pink">Huraian (1m):</span> Terlindung daripada tiupan angin monsun serta mempunyai muara sungai yang dalam untuk kapal berlabuh.',
+                    '<span class="hl-pink">Fakta 2 (1m):</span> <span class="hl-yellow">Sistem pentadbiran dan perundangan yang cekap</span>.',
+                    '<span class="hl-pink">Contoh (1m):</span> <span class="hl-pink">Sistem Pembesar Empat Lipatan</span> dan <span class="hl-pink">Undang-Undang Laut Melaka</span> menjamin keselamatan pedagang.'
+                ]
+            },
+            {
+                id: 'S3', form: 2, chapterId: 'T2B5', tag: 'Tingkatan 2 • KBAT', marks: '4 Markah',
+                source: 'Buku Teks Sejarah KSSM (KPM) / Format Kertas 2 SPM',
+                babInfo: 'Bab 5: Kesultanan Melayu Melaka (Subtopik: Pengakhiran Melaka 1511)',
+                question: 'Pada pendapat anda, apakah iktibar yang boleh dipelajari oleh generasi muda hari ini daripada peristiwa kejatuhan Kesultanan Melayu Melaka pada tahun 1511?',
+                tip: 'Soalan KBAT iktibar memerlukan nilai murni + kesan/huraian logik terhadap negara hari ini.',
+                scheme: [
+                    '<span class="hl-pink">Fakta 1 (1m):</span> Kepentingan <span class="hl-yellow">mengekalkan perpaduan</span> dalam kalangan rakyat dan pemimpin.',
+                    '<span class="hl-pink">Huraian (1m):</span> Perpecahan dan sikap pilih kasih melemahkan pertahanan negara serta membuka ruang kepada musuh luar.',
+                    '<span class="hl-pink">Fakta 2 (1m):</span> Keperluan <span class="hl-yellow">menguasai ilmu pengetahuan dan teknologi moden</span>.',
+                    '<span class="hl-pink">Contoh (1m):</span> Melaka tewas antaranya kerana kekurangan senjata moden berbanding Portugis; kita mesti sentiasa bersiap siaga.'
+                ]
+            },
+            {
+                id: 'S4', form: 3, chapterId: 'T3B2', tag: 'Tingkatan 3 • Format SPM', marks: '4 Markah',
+                source: 'Buku Teks Sejarah KSSM (KPM) / Format Kertas 2 SPM',
+                babInfo: 'Bab 2: Pentadbiran NNS (Subtopik: Perjanjian Inggeris-Belanda 1824)',
+                question: 'Huraikan kesan Perjanjian Inggeris-Belanda 1824 (Perjanjian London) terhadap geopolitik Alam Melayu.',
+                tip: 'Fokus kepada pembahagian wilayah dan perpecahan Kesultanan Johor Riau.',
+                scheme: [
+                    '<span class="hl-pink">Fakta 1 (1m):</span> <span class="hl-yellow">Pembahagian Alam Melayu kepada dua lingkungan pengaruh</span> kuasa Barat.',
+                    '<span class="hl-pink">Contoh (1m):</span> <span class="hl-blue">Tanah Melayu & Singapura</span> di bawah British, manakala <span class="hl-blue">Indonesia</span> di bawah Belanda.',
+                    '<span class="hl-pink">Fakta 2 (1m):</span> <span class="hl-yellow">Perpecahan empayar Kesultanan Johor Riau</span>.',
+                    '<span class="hl-pink">Huraian (1m):</span> Singapura diserahkan kepada British manakala Kepulauan Riau-Lingga terpisah daripada pemerintahan Johor.'
+                ]
+            },
+            {
+                id: 'S5', form: 3, chapterId: 'T3B3', tag: 'Tingkatan 3 • Format SPM', marks: '4 Markah',
+                source: 'Buku Teks Sejarah KSSM (KPM) / Format Kertas 2 SPM',
+                babInfo: 'Bab 3: Pentadbiran NNMB (Subtopik: Perjanjian Pangkor 1874)',
+                question: 'Perjanjian Pangkor 1874 telah memperkenalkan Sistem Residen di Perak. Mengapakah sistem ini ditentang oleh pembesar Melayu tempatan?',
+                tip: 'Kaitkan dengan kehilangan kuasa cukai dan campur tangan J.W.W. Birch dalam adat.',
+                scheme: [
+                    '<span class="hl-pink">Fakta 1 (1m):</span> Pembesar Melayu <span class="hl-yellow">kehilangan kuasa dan sumber pendapatan tradisi</span>.',
+                    '<span class="hl-pink">Huraian (1m):</span> Residen British mengambil alih hak memungut cukai yang sebelum ini dipegang oleh pembesar.',
+                    '<span class="hl-pink">Fakta 2 (1m):</span> <span class="hl-yellow">Campur tangan British dalam adat istiadat Melayu</span>.',
+                    '<span class="hl-pink">Contoh (1m):</span> <span class="hl-green">J.W.W. Birch</span> memansuhkan amalan perhambaan tanpa berunding dengan <span class="hl-green">Sultan Abdullah</span>.'
+                ]
+            },
+            {
+                id: 'S6', form: 3, chapterId: 'T3B7', tag: 'Tingkatan 3 • KBAT', marks: '4 Markah',
+                source: 'Buku Teks Sejarah KSSM (KPM) / Format Kertas 2 SPM',
+                babInfo: 'Bab 7: Penentangan Masyarakat Tempatan (Subtopik: Kesan Penentangan)',
+                question: 'Walaupun perjuangan tokoh tempatan seperti Dol Said, Rentap, dan Tok Janggut berjaya dipatahkan oleh British, mengapakah perjuangan mereka tetap dianggap penting dalam sejarah negara?',
+                tip: 'Tonjolkan semangat patriotisme dan kesannya terhadap gerakan kemerdekaan.',
+                scheme: [
+                    '<span class="hl-pink">Fakta 1 (1m):</span> Membuktikan <span class="hl-yellow">semangat patriotisme dan keberanian</span> mempertahankan kedaulatan tanah air.',
+                    '<span class="hl-pink">Huraian (1m):</span> Mereka sanggup bergadai nyawa menentang ketidakadilan penjajah walaupun kekurangan senjata moden.',
+                    '<span class="hl-pink">Fakta 2 (1m):</span> Menjadi <span class="hl-yellow">inspirasi kepada kebangkitan gerakan nasionalisme</span> abad ke-20.',
+                    '<span class="hl-pink">Contoh (1m):</span> Menyedarkan generasi seterusnya untuk bersatu menuntut kemerdekaan pada tahun <span class="hl-green">1957</span>.'
+                ]
+            },
+            {
+                id: 'S7', form: 3, chapterId: 'T3B8', tag: 'Tingkatan 3 • Format SPM', marks: '4 Markah',
+                source: 'Buku Teks Sejarah KSSM (KPM) / Format Kertas 2 SPM',
+                babInfo: 'Bab 8: Kebijaksanaan Raja & Pembesar Melayu (Subtopik: Pemodenan Johor)',
+                question: 'Jelaskan bagaimana Sultan Abu Bakar di Johor berjaya mempertahankan kedaulatan negerinya daripada campur tangan langsung British untuk tempoh yang lama.',
+                tip: 'Wajib sebut Undang-Undang Tubuh Kerajaan Johor 1895 dan diplomasi.',
+                scheme: [
+                    '<span class="hl-pink">Fakta 1 (1m):</span> Menggubal <span class="hl-pink">Undang-Undang Tubuh Kerajaan Johor (1895)</span>.',
+                    '<span class="hl-pink">Huraian (1m):</span> <span class="hl-yellow">Melarang Sultan atau menteri menyerahkan negeri Johor</span> kepada mana-mana kuasa asing.',
+                    '<span class="hl-pink">Fakta 2 (1m):</span> Menjalankan <span class="hl-yellow">pemodenan pentadbiran dan diplomasi rapat</span> dengan Britain.',
+                    '<span class="hl-pink">Contoh (1m):</span> Penubuhan jabatan kerajaan cekap serta pengiktirafan gelaran Sultan oleh <span class="hl-green">Ratu Victoria</span>.'
+                ]
+            },
+            {
+                id: 'S8', form: 3, chapterId: 'T3B6', tag: 'Tingkatan 3 • KBAT', marks: '4 Markah',
+                source: 'Buku Teks Sejarah KSSM (KPM) / Format Kertas 2 SPM',
+                babInfo: 'Bab 6: Kesan Pentadbiran Barat (Subtopik: Masyarakat Majmuk & Pendidikan)',
+                question: 'Pengenalan ekonomi moden oleh British telah membawa kewujudan sekolah vernakular yang mengasingkan kaum. Bagaimanakah Malaysia hari ini mengatasi kesan tersebut?',
+                tip: 'Berikan langkah perpaduan moden seperti pendidikan kebangsaan dan Rukun Negara.',
+                scheme: [
+                    '<span class="hl-pink">Fakta 1 (1m):</span> Memperkenalkan <span class="hl-yellow">sistem pendidikan kebangsaan yang seragam</span>.',
+                    '<span class="hl-pink">Contoh (1m):</span> Penggunaan <span class="hl-pink">Bahasa Melayu</span> sebagai bahasa kebangsaan dan kurikulum <span class="hl-pink">KSSM</span> yang sama.',
+                    '<span class="hl-pink">Fakta 2 (1m):</span> Mengamalkan dasar <span class="hl-yellow">integrasi nasional dan semangat Rukun Negara</span>.',
+                    '<span class="hl-pink">Huraian (1m):</span> Aktiviti kokurikulum dan sambutan perayaan bersama merapatkan hubungan antara kaum.'
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 5. KAD IMBASAN 3D (16 KAD DENGAN TAG TINGKATAN/BAB & HIGHLIGHT)
+        // =========================================================================
+        let FLASHCARDS = [
+            { cat: 'Tingkatan 1 • Bab 1', front: 'Sumber Primer vs Sumber Sekunder', back: '<span class="hl-pink">Primer:</span> Sumber <span class="hl-yellow">asli belum diolah</span> (fosil, artifak, batu bersurat). <span class="hl-pink">Sekunder:</span> Bahan <span class="hl-yellow">telah diolah</span> (buku, akhbar).', hint: 'Primer = Pertama / Asli' },
+            { cat: 'Tingkatan 1 • Bab 8', front: 'Piagam Madinah (622 M)', back: '<span class="hl-yellow">Perlembagaan bertulis pertama di dunia</span> digubal oleh <span class="hl-green">Nabi Muhammad SAW</span> untuk menyatukan masyarakat majmuk di Madinah.', hint: 'Juga dikenali sebagai Sahifah Madinah' },
+            { cat: 'Tingkatan 2 • Bab 5', front: 'Sistem Pembesar Empat Lipatan', back: 'Pentadbiran Melaka diketuai Sultan, dibantu <span class="hl-green">Bendahara, Penghulu Bendahari, Temenggung, dan Laksamana</span>.', hint: 'Ingat akronim: B.P.T.L' },
+            { cat: 'Tingkatan 2 • Bab 5', front: 'Hukum Kanun Melaka', back: 'Undang-undang bertulis (<span class="hl-green">44 fasal</span>) meliputi <span class="hl-yellow">tugas Sultan, pembesar, jenayah, dan ekonomi di darat</span>.', hint: 'Pasangan: Undang-Undang Laut Melaka' },
+            { cat: 'Tingkatan 2 • Bab 8', front: 'Adat Perpatih (Negeri Sembilan)', back: 'Adat bercorak <span class="hl-yellow">demokrasi dari bawah ke atas</span>. Pelantikan Yang di-Pertuan Besar dibuat oleh <span class="hl-pink">Undang Yang Empat</span>.', hint: 'Nasab keturunan sebelah ibu' },
+            { cat: 'Tingkatan 2 • Bab 6', front: 'Perang Tiga Segi', back: 'Peperangan 100 tahun antara <span class="hl-yellow">Johor, Portugis, dan Acheh</span> bagi merebut penguasaan <span class="hl-blue">Selat Melaka</span>.', hint: 'Ingat: J.P.A (Johor, Portugis, Acheh)' },
+            { cat: 'Tingkatan 3 • Bab 2', front: 'Perjanjian Inggeris-Belanda (1824)', back: '<span class="hl-yellow">Membahagikan Alam Melayu kepada dua lingkungan pengaruh</span>: British (<span class="hl-blue">Tanah Melayu</span>) dan Belanda (<span class="hl-blue">Indonesia</span>).', hint: 'Membawa kepada pembentukan NNS (1826)' },
+            { cat: 'Tingkatan 3 • Bab 3', front: 'Perjanjian Pangkor (1874)', back: 'Memperkenalkan <span class="hl-pink">Sistem Residen</span> di Perak (<span class="hl-green">J.W.W. Birch</span>). Nasihat wajib dipatuhi <span class="hl-yellow">KECUALI agama Islam & adat Melayu</span>.', hint: 'Permulaan campur tangan rasmi British' },
+            { cat: 'Tingkatan 3 • Bab 3', front: 'NNMB (1896)', back: 'Menggabungkan <span class="hl-blue">Perak, Selangor, Negeri Sembilan, dan Pahang</span> di bawah seorang <span class="hl-pink">Residen Jeneral</span> di Kuala Lumpur.', hint: 'Ingat: Pe-Se-Ne-Pa' },
+            { cat: 'Tingkatan 3 • Bab 4', front: 'Perjanjian Bangkok (1909)', back: 'Siam menyerahkan <span class="hl-blue">Perlis, Kedah, Kelantan, dan Terengganu</span> kepada British <span class="hl-yellow">tanpa berunding dengan Raja Melayu</span>.', hint: 'Membawa kepada pembentukan NNMTB' },
+            { cat: 'Tingkatan 3 • Bab 6', front: 'Sistem Kangani & Kontrak', back: 'Sistem kemasukan buruh asing (<span class="hl-pink">Kontrak</span> dari China, <span class="hl-pink">Kangani</span> dari India) yang membentuk <span class="hl-yellow">masyarakat majmuk</span>.', hint: 'Ekonomi bijih timah & getah' },
+            { cat: 'Tingkatan 3 • Bab 7', front: 'Dato\' Maharaja Lela (Perak)', back: 'Pembesar <span class="hl-blue">Pasir Salak</span> yang mengetuai penentangan dan membunuh <span class="hl-green">J.W.W. Birch (1875)</span>.', hint: 'Sebab: Birch campuri adat & ambil cukai' },
+            { cat: 'Tingkatan 3 • Bab 7', front: 'Rentap (Sarawak)', back: 'Pemimpin Iban di Sungai Skrang yang menentang <span class="hl-green">James Brooke</span> dengan slogan <span class="hl-pink">"Agi Idup Agi Ngelaban"</span>.', hint: 'Maksud: Selagi Hidup Selagi Berjuang' },
+            { cat: 'Tingkatan 3 • Bab 7', front: 'Mat Salleh (Sabah)', back: 'Tokoh penentang <span class="hl-pink">SBUB</span> di <span class="hl-blue">Tambunan</span> kerana cukai membebankan, buruh paksa, dan pembakaran kampung.', hint: 'Membina kubu kuat di Tambunan' },
+            { cat: 'Tingkatan 3 • Bab 7', front: 'Haji Abdul Rahman Limbong', back: 'Ulama memimpin <span class="hl-yellow">kebangkitan tani di Terengganu (1922–1928)</span> menentang pas kebenaran membuka tanah.', hint: 'Hujah: Tanah adalah hak Allah' },
+            { cat: 'Tingkatan 3 • Bab 8', front: 'Undang-Undang Tubuh Johor (1895)', back: '<span class="hl-yellow">Perlembagaan bertulis pertama di Tanah Melayu</span> digubal <span class="hl-green">Sultan Abu Bakar</span> untuk menyekat campur tangan British.', hint: 'Diikuti oleh Terengganu pada tahun 1911' }
+        ];
+
+        // =========================================================================
+        // 6. GARIS MASA INTERAKTIF
+        // =========================================================================
+        const TIMELINE_DATA = [
+            { year: '40,000 SM – 500 SM', era: 'Tingkatan 1', title: 'Zaman Prasejarah', desc: 'Evolusi kehidupan manusia daripada <span class="hl-pink">Paleolitik</span> (nomad di Gua Niah), <span class="hl-pink">Mesolitik</span>, <span class="hl-pink">Neolitik</span> (<span class="hl-yellow">bercucuk tanam & menetap</span>), hingga <span class="hl-pink">Zaman Logam</span>.', impact: 'Asas kepada pembentukan petempatan kekal dan tamadun awal manusia.' },
+            { year: 'Abad 1 M – 14 M', era: 'Tingkatan 2', title: 'Kegemilangan Kerajaan Alam Melayu', desc: 'Kemunculan 7 kerajaan masyhur: <span class="hl-blue">Funan, Champa, Srivijaya, Angkor, Majapahit, Kedah Tua, dan Gangga Nagara</span>.', impact: 'Membuktikan kepintaran bangsa Alam Melayu membina empayar maritim.' },
+            { year: '1400 Masihi', era: 'Tingkatan 2 • SPM', title: 'Pengasasan Kesultanan Melayu Melaka', desc: '<span class="hl-green">Parameswara</span> mengasaskan Melaka dengan <span class="hl-pink">Sistem Pembesar Empat Lipatan</span> dan <span class="hl-pink">Hukum Kanun Melaka</span>.', impact: 'Warisan asas sistem pemerintahan beraja dan perundangan Malaysia.' },
+            { year: '1511 – 1641', era: 'Tingkatan 2', title: 'Kejatuhan Melaka & Kebangkitan Johor Riau', desc: 'Portugis menawan Melaka (<span class="hl-green">1511</span>). <span class="hl-green">Sultan Alauddin Riayat Shah II</span> mengasaskan Johor Riau (<span class="hl-green">1528</span>) dan menewaskan Portugis pada <span class="hl-green">1641</span>.', impact: 'Kesinambungan kedaulatan dan persuratan Melayu (Sulalatus Salatin).' },
+            { year: '17 Mac 1824', era: 'Tingkatan 3 • SPM', title: 'Perjanjian Inggeris-Belanda (London)', desc: '<span class="hl-yellow">Membahagikan Alam Melayu kepada pengaruh British dan Belanda</span>. Membawa kepada pembentukan <span class="hl-pink">NNS (1826)</span>.', impact: 'Memecahkan kesatuan empayar Kesultanan Johor Riau.' },
+            { year: '20 Jan 1874', era: 'Tingkatan 3 • SPM', title: 'Perjanjian Pangkor', desc: 'British campur tangan rasmi di Perak dengan <span class="hl-pink">Sistem Residen</span> (<span class="hl-green">J.W.W. Birch</span>).', impact: 'Bermulanya penjajahan pentadbiran British di negeri-negeri Melayu.' },
+            { year: '1895 – 1896', era: 'Tingkatan 3 • SPM', title: 'Undang-Undang Tubuh Johor & NNMB', desc: '<span class="hl-green">Sultan Abu Bakar</span> menggubal <span class="hl-pink">Undang-Undang Tubuh Johor (1895)</span>. Pada <span class="hl-green">1896</span>, <span class="hl-pink">NNMB</span> dibentuk di bawah Residen Jeneral.', impact: 'Kontras antara pemusatan kuasa British dan kebijaksanaan mempertahankan kedaulatan.' },
+            { year: '10 Mac 1909', era: 'Tingkatan 3 • SPM', title: 'Perjanjian Bangkok', desc: 'Siam menyerahkan <span class="hl-blue">Perlis, Kedah, Kelantan, dan Terengganu</span> kepada British tanpa berunding dengan Raja Melayu.', impact: 'Pembentukan NNMTB di bawah Penasihat British.' },
+            { year: '1831 – 1928', era: 'Tingkatan 3 • SPM', title: 'Gelombang Penentangan Tempatan', desc: 'Kebangkitan <span class="hl-green">Dol Said, Rentap, Dato\' Maharaja Lela, Dato\' Bahaman, Mat Salleh, Tok Janggut, dan Haji Abdul Rahman Limbong</span>.', impact: 'Menyemarakkan semangat patriotisme dan kesedaran nasionalisme awal.' }
+        ];
+
+        // =========================================================================
+        // 7. STATE & INITIALIZATION
+        // =========================================================================
+        let state = {
+            activeTab: 'dashboard',
+            selectedForm: 'all',
+            studentName: localStorage.getItem('sejarah_kssm_name') || '',
+            studentForm: localStorage.getItem('sejarah_kssm_form') || 'Tingkatan 1',
+            mastered: JSON.parse(localStorage.getItem('sejarah_kssm_mastered') || '[]'),
+            bestScore: JSON.parse(localStorage.getItem('sejarah_kssm_bestScore') || 'null'),
+            xp: JSON.parse(localStorage.getItem('sejarah_kssm_xp') || '0'),
+            darkMode: localStorage.getItem('sejarah_kssm_dark') === 'true',
+            highlightOn: true,
+            quizMode: 'objektif',
+            qList: [], qIndex: 0, qScore: 0, qAnswered: false, qTimerSec: 0, qTimerInt: null,
+            lastQuizTopicLabel: 'Semua Topik (T1 – T3)', lastQuizPct: 0, lastQuizGrade: 'A+',
+            fcIndex: 0, fcFlipped: false,
+            tlIndex: 0
+        };
+
+        // Inject Dynamic PWA Web App Manifest
+        function setupPWAManifest() {
+            try {
+                const iconSvg = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><rect width="512" height="512" rx="110" fill="url(#g)"/><text x="256" y="330" font-size="250" text-anchor="middle">🚀</text></svg>`);
+                const manifest = {
+                    name: "Sejarah Pintar KSSM (Tingkatan 1 - 3)",
+                    short_name: "Sejarah Pintar",
+                    description: "Web App Pembelajaran Sejarah KSSM Tingkatan 1-3 & Bank Soalan Format SPM",
+                    start_url: ".",
+                    display: "standalone",
+                    background_color: "#f8fafc",
+                    theme_color: "#7c3aed",
+                    icons: [{ src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            } catch (e) {
+                console.warn('Manifest setup skipped:', e);
+            }
+        }
+
+        function updateProfileUI() {
+            const name = state.studentName.trim();
+            const greetingEl = document.getElementById('dash-greeting');
+            const sidebarNameEl = document.getElementById('sidebar-student-name');
+            const topbarNameEl = document.getElementById('topbar-student-name');
+            const pillEl = document.getElementById('dash-form-pill');
+
+            if (name) {
+                if (greetingEl) greetingEl.textContent = `Hai ${name}! Jom Skor A+ Sejarah 🚀`;
+                if (sidebarNameEl) sidebarNameEl.textContent = `👤 ${name}`;
+                if (topbarNameEl) topbarNameEl.textContent = name;
+            } else {
+                if (greetingEl) greetingEl.textContent = 'Selamat Datang ke Sejarah Pintar! 🚀';
+                if (sidebarNameEl) sidebarNameEl.textContent = '👤 Pelajar KSSM';
+                if (topbarNameEl) topbarNameEl.textContent = 'Profil';
+            }
+            if (pillEl) pillEl.textContent = `✨ Web App KSSM • ${state.studentForm}`;
+        }
+
+        function openProfileModal() {
+            document.getElementById('input-student-name').value = state.studentName;
+            document.getElementById('input-student-form').value = state.studentForm;
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function saveStudentProfile() {
+            state.studentName = document.getElementById('input-student-name').value.trim();
+            state.studentForm = document.getElementById('input-student-form').value;
+            localStorage.setItem('sejarah_kssm_name', state.studentName);
+            localStorage.setItem('sejarah_kssm_form', state.studentForm);
+            updateProfileUI();
+            closeProfileModal();
+            showToast(state.studentName ? `✅ Profil ${state.studentName} disimpan!` : '✅ Profil dikemas kini!');
+        }
+
+        function openInstallModal() {
+            document.getElementById('install-modal').classList.remove('hidden');
+        }
+
+        function closeInstallModal() {
+            document.getElementById('install-modal').classList.add('hidden');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setupPWAManifest();
+            if (state.darkMode) document.documentElement.classList.add('dark');
+            updateProfileUI();
+            updateProgressUI();
+            switchTab('dashboard');
+            setFormFilter('all');
+            renderStructuredQuestions();
+            renderFlashcard();
+            renderTimeline();
+        });
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold animate-fade-in';
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 2600);
+        }
+
+        function addXP(amount) {
+            state.xp += amount;
+            localStorage.setItem('sejarah_kssm_xp', JSON.stringify(state.xp));
+            updateProgressUI();
+        }
+
+        function toggleDarkMode() {
+            state.darkMode = !state.darkMode;
+            document.documentElement.classList.toggle('dark', state.darkMode);
+            localStorage.setItem('sejarah_kssm_dark', state.darkMode);
+        }
+
+        function toggleHighlighter() {
+            state.highlightOn = !state.highlightOn;
+            document.body.classList.toggle('no-highlight', !state.highlightOn);
+            document.getElementById('hl-toggle-label').textContent = state.highlightOn ? 'Highlight: ON' : 'Highlight: OFF';
+            showToast(state.highlightOn ? '🖍️ Pen Penyerlah (Highlight) DIHIDUPKAN!' : '🖍️ Pen Penyerlah DIMATIKAN.');
+        }
+
+        function updateProgressUI() {
+            const total = NOTES_DATA.length;
+            const count = state.mastered.length;
+            const pct = Math.round((count / total) * 100);
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-text').textContent = `${count} / ${total} Bab (${pct}%)`;
+            document.getElementById('xp-text').textContent = `${state.xp} XP`;
+
+            let rank = 'Pengembara Sejarah';
+            if (state.xp >= 500 || pct >= 80) rank = 'Profesor KSSM 👑';
+            else if (state.xp >= 250 || pct >= 40) rank = 'Pendekar Fakta ⚔️';
+            else if (state.xp >= 100 || pct >= 15) rank = 'Pengembara Masa ⚡';
+            document.getElementById('badge-rank-text').textContent = `🏅 ${rank}`;
+
+            if (state.bestScore !== null) {
+                document.getElementById('best-score-text').textContent = `${state.bestScore}%`;
+            }
+
+            // Update Dashboard Stats & Breakdown
+            document.getElementById('dash-overall-pct').textContent = `${pct}%`;
+            document.getElementById('dash-overall-sub').textContent = `${count} daripada ${total} Bab`;
+            document.getElementById('dash-xp').textContent = `${state.xp} XP`;
+            document.getElementById('dash-rank').textContent = rank;
+            document.getElementById('dash-best-score').textContent = state.bestScore !== null ? `${state.bestScore}%` : '-';
+
+            [1, 2, 3].forEach(f => {
+                const formChapters = NOTES_DATA.filter(n => n.form === f);
+                const formDone = formChapters.filter(n => state.mastered.includes(n.id)).length;
+                const formPct = Math.round((formDone / formChapters.length) * 100);
+                document.getElementById(`dash-t${f}-text`).textContent = `${formDone} / ${formChapters.length} Bab`;
+                document.getElementById(`dash-t${f}-bar`).style.width = `${formPct}%`;
+            });
+        }
+
+        function switchTab(tab) {
+            state.activeTab = tab;
+            document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`section-${tab}`).classList.remove('hidden');
+
+            const titles = {
+                'dashboard': 'Utama (Dashboard)',
+                'nota': 'Nota Bergambar KSSM (26 Bab)',
+                'kuiz': 'Latihan & Bank Soalan SPM',
+                'kad': 'Kad Imbasan 3D Interaktif',
+                'garis-masa': 'Garis Masa Kronologi'
+            };
+            const titleEl = document.getElementById('topbar-title');
+            if (titleEl) titleEl.textContent = titles[tab] || 'Sejarah Pintar KSSM';
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = 'nav-btn w-full px-4 py-3 rounded-2xl text-sm font-bold transition-all flex items-center gap-3 text-left text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+            });
+            const ad = document.getElementById(`nav-${tab}`);
+            if (ad) ad.className = 'nav-btn w-full px-4 py-3 rounded-2xl text-sm font-extrabold transition-all flex items-center gap-3 text-left bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-md';
+
+            document.querySelectorAll('.mnav-btn').forEach(btn => {
+                btn.className = 'mnav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-bold transition-all min-w-[58px] text-slate-500 dark:text-slate-400';
+            });
+            const am = document.getElementById(`mnav-${tab}`);
+            if (am) am.className = 'mnav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-extrabold transition-all min-w-[58px] bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-sm';
+
+            if (tab === 'kuiz') switchQuizMode(state.quizMode);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Jump directly to a specific chapter card in Nota tab
+        function openChapterNote(chapterId) {
+            const chapter = NOTES_DATA.find(n => n.id === chapterId);
+            if (!chapter) return;
+            switchTab('nota');
+            document.getElementById('search-nota').value = '';
+            setFormFilter(chapter.form);
+            setTimeout(() => {
+                const el = document.getElementById(`note-card-${chapterId}`);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.classList.remove('jump-highlight');
+                    void el.offsetWidth;
+                    el.classList.add('jump-highlight');
+                    showToast(`📖 Membuka Nota: Tingkatan ${chapter.form} • ${chapter.bab}`);
+                }
+            }, 120);
+        }
+
+        // =========================================================================
+        // 8. NOTA BERGAMBAR LOGIC
+        // =========================================================================
+        function setFormFilter(form) {
+            state.selectedForm = form;
+            document.querySelectorAll('.form-filter-btn').forEach(btn => {
+                btn.className = 'form-filter-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+            });
+            const activeBtn = document.getElementById(`filter-${form}`);
+            if (activeBtn) activeBtn.className = 'form-filter-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition-all bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-md';
+            renderNotes();
+        }
+
+        function toggleMastered(id) {
+            const idx = state.mastered.indexOf(id);
+            if (idx === -1) {
+                state.mastered.push(id);
+                addXP(25);
+                showToast('🎉 +25 XP! Bab ditandakan sudah faham.');
+            } else {
+                state.mastered.splice(idx, 1);
+                showToast('Tanda selesai dibatalkan.');
+            }
+            localStorage.setItem('sejarah_kssm_mastered', JSON.stringify(state.mastered));
+            updateProgressUI();
+            renderNotes();
+        }
+
+        function renderNotes() {
+            const query = document.getElementById('search-nota').value.toLowerCase().trim();
+            const grid = document.getElementById('notes-grid');
+
+            const filtered = NOTES_DATA.filter(n => {
+                const matchForm = state.selectedForm === 'all' || n.form === state.selectedForm;
+                const matchQuery = !query ||
+                    n.title.toLowerCase().includes(query) ||
+                    n.bab.toLowerCase().includes(query) ||
+                    n.facts.some(f => f.toLowerCase().includes(query)) ||
+                    n.keywords.some(k => k.toLowerCase().includes(query));
+                return matchForm && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+                    <div class="text-4xl mb-2">🔍</div>
+                    <p class="font-bold text-slate-900 dark:text-white">Tiada nota ditemui untuk "${query}"</p>
+                </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(n => {
+                const isDone = state.mastered.includes(n.id);
+                const badgeStyle = {
+                    1: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300',
+                    2: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
+                    3: 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300'
+                };
+                return `
+                <article id="note-card-${n.id}" class="bg-white/95 dark:bg-slate-900/95 rounded-3xl p-5 md:p-6 shadow-sm border-2 ${isDone ? 'border-emerald-400 dark:border-emerald-500' : 'border-indigo-100 dark:border-slate-800'} flex flex-col justify-between transition-all hover:shadow-lg">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="px-3 py-1 rounded-xl text-xs font-extrabold ${badgeStyle[n.form]}">Tingkatan ${n.form} • ${n.bab}</span>
+                            ${isDone ? '<span class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-emerald-500 text-white">✓ Dikuasai</span>' : ''}
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-slate-900 dark:text-white mb-3">${n.title}</h3>
+
+                        <!-- Cheerful Custom SVG -->
+                        <div class="mb-4 overflow-hidden rounded-2xl">${getChapterSVG(n.id)}</div>
+
+                        <!-- Highlighted Facts -->
+                        <div class="mb-4">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-violet-600 dark:text-violet-400 mb-2">📌 Nota Padat KPM</h4>
+                            <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                                ${n.facts.map(f => `<li class="flex items-start gap-2"><span class="text-fuchsia-500 mt-1 text-xs">✦</span><span>${f}</span></li>`).join('')}
+                            </ul>
+                        </div>
+
+                        <!-- Keywords -->
+                        <div class="mb-4">
+                            <div class="flex flex-wrap gap-1.5">
+                                ${n.keywords.map(k => `<span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">#${k}</span>`).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Mnemonic -->
+                        <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 mb-4">
+                            <div class="text-xs font-extrabold text-amber-800 dark:text-amber-300">💡 Tip Ingat Pantas:</div>
+                            <p class="text-xs text-amber-900 dark:text-amber-200 mt-0.5 font-semibold">${n.mnemonic}</p>
+                        </div>
+                    </div>
+
+                    <button onclick="toggleMastered('${n.id}')" class="w-full py-3 rounded-2xl font-extrabold text-xs transition-all ${isDone ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300' : 'bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-sm hover:opacity-95'}">
+                        ${isDone ? '✓ Sudah Faham (Klik untuk batal)' : '⭐ Tanda Sudah Faham (+25 XP)'}
+                    </button>
+                </article>`;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 9. BANK SOALAN OBJEKTIF & STRUKTUR (DENGAN NOTA JAWAPAN & SUMBER LENGKAP)
+        // =========================================================================
+        function switchQuizMode(mode) {
+            state.quizMode = mode;
+            const ob = document.getElementById('qmode-objektif');
+            const st = document.getElementById('qmode-struktur');
+            const ov = document.getElementById('quiz-objektif-view');
+            const sv = document.getElementById('quiz-struktur-view');
+
+            if (mode === 'objektif') {
+                ob.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-sm';
+                st.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-300';
+                ov.classList.remove('hidden'); sv.classList.add('hidden');
+            } else {
+                st.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-sm';
+                ob.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-300';
+                sv.classList.remove('hidden'); ov.classList.add('hidden');
+            }
+        }
+
+        function startQuiz() {
+            const topicSelect = document.getElementById('quiz-topic-select');
+            const topic = topicSelect.value;
+            state.lastQuizTopicLabel = topicSelect.options[topicSelect.selectedIndex].text.replace(/^[^\w]+/, '').trim();
+            const useTimer = document.getElementById('quiz-timer-toggle').checked;
+
+            let pool = QUIZ_QUESTIONS.filter(q => {
+                if (topic === 'all') return true;
+                if (topic === 'SPM') return q.isSPM;
+                return q.form === Number(topic);
+            });
+            pool.sort(() => Math.random() - 0.5);
+
+            state.qList = pool;
+            state.qIndex = 0;
+            state.qScore = 0;
+            state.qTimerSec = 0;
+
+            clearInterval(state.qTimerInt);
+            const timerEl = document.getElementById('quiz-timer-display');
+            if (useTimer) {
+                timerEl.classList.remove('hidden');
+                timerEl.textContent = '⏱️ 00:00';
+                state.qTimerInt = setInterval(() => {
+                    state.qTimerSec++;
+                    const m = String(Math.floor(state.qTimerSec / 60)).padStart(2, '0');
+                    const s = String(state.qTimerSec % 60).padStart(2, '0');
+                    timerEl.textContent = `⏱️ ${m}:${s}`;
+                }, 1000);
+            } else {
+                timerEl.classList.add('hidden');
+            }
+
+            document.getElementById('quiz-start-card').classList.add('hidden');
+            document.getElementById('quiz-result-card').classList.add('hidden');
+            document.getElementById('quiz-active-card').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            state.qAnswered = false;
+            const q = state.qList[state.qIndex];
+            document.getElementById('quiz-q-badge').textContent = `Soalan ${state.qIndex + 1} / ${state.qList.length}`;
+            document.getElementById('quiz-tag-badge').textContent = q.isSPM ? `🔥 Format SPM • T${q.form}` : `📘 Tingkatan ${q.form}`;
+            document.getElementById('quiz-score-live').textContent = `Skor: ${state.qScore}`;
+            document.getElementById('quiz-question-text').textContent = q.q;
+            document.getElementById('quiz-feedback-box').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const letters = ['A', 'B', 'C', 'D'];
+            document.getElementById('quiz-options-list').innerHTML = q.opts.map((opt, idx) => `
+                <button onclick="selectOption(${idx})" id="qopt-${idx}" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:border-fuchsia-400 transition-all flex items-start gap-3 font-semibold text-sm">
+                    <span class="w-7 h-7 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 flex items-center justify-center font-extrabold text-xs shrink-0">${letters[idx]}</span>
+                    <span class="pt-0.5">${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectOption(idx) {
+            if (state.qAnswered) return;
+            state.qAnswered = true;
+
+            const q = state.qList[state.qIndex];
+            const isCorrect = idx === q.ans;
+            const letters = ['A', 'B', 'C', 'D'];
+            if (isCorrect) {
+                state.qScore++;
+                addXP(10);
+            }
+
+            q.opts.forEach((_, i) => {
+                const btn = document.getElementById(`qopt-${i}`);
+                btn.disabled = true;
+                if (i === q.ans) {
+                    btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 flex items-start gap-3 font-extrabold text-sm';
+                } else if (i === idx && !isCorrect) {
+                    btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-500/20 text-rose-900 dark:text-rose-200 flex items-start gap-3 font-bold text-sm';
+                } else {
+                    btn.className += ' opacity-50';
+                }
+            });
+
+            document.getElementById('quiz-score-live').textContent = `Skor: ${state.qScore}`;
+
+            // Rich Instant Feedback + Nota Jawapan + Sumber Lengkap + Jump Button
+            const fb = document.getElementById('quiz-feedback-box');
+            fb.classList.remove('hidden');
+            fb.className = `rounded-3xl p-5 mb-6 border-2 animate-fade-in ${isCorrect ? 'bg-emerald-50/90 dark:bg-emerald-950/40 border-emerald-400' : 'bg-rose-50/90 dark:bg-rose-950/40 border-rose-400'}`;
+            fb.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="font-display text-lg font-bold ${isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">
+                        ${isCorrect ? '✅ Betul! (+10 XP)' : `❌ Kurang Tepat • Jawapan Sebenar: ${letters[q.ans]}`}
+                    </div>
+                </div>
+                <div class="mb-4 text-sm text-slate-800 dark:text-slate-100 leading-relaxed bg-white/80 dark:bg-slate-900/80 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-700">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-violet-600 dark:text-violet-400 mb-1">📝 Nota Jawapan:</div>
+                    <p>${q.exp}</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-indigo-50 dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 text-xs space-y-1.5">
+                    <div class="font-extrabold uppercase text-indigo-700 dark:text-indigo-300">📚 Rujukan Sumber Lengkap:</div>
+                    <div><span class="font-bold text-slate-600 dark:text-slate-400">• Sumber:</span> <span class="font-bold text-slate-900 dark:text-white">${q.source}</span></div>
+                    <div><span class="font-bold text-slate-600 dark:text-slate-400">• Tingkatan:</span> <span class="font-extrabold text-fuchsia-700 dark:text-fuchsia-300">Tingkatan ${q.form}</span></div>
+                    <div><span class="font-bold text-slate-600 dark:text-slate-400">• Bab & Subtopik:</span> <span class="font-bold text-slate-900 dark:text-white">${q.babInfo}</span></div>
+                    <div class="pt-2">
+                        <button onclick="openChapterNote('${q.chapterId}')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white font-extrabold text-xs shadow-sm hover:scale-105 transition-transform">
+                            📖 Buka Nota Bab Ini
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.textContent = state.qIndex === state.qList.length - 1 ? 'Lihat Keputusan 🏆' : 'Soalan Seterusnya →';
+        }
+
+        function nextQuestion() {
+            if (state.qIndex < state.qList.length - 1) {
+                state.qIndex++;
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            clearInterval(state.qTimerInt);
+            document.getElementById('quiz-active-card').classList.add('hidden');
+            document.getElementById('quiz-result-card').classList.remove('hidden');
+
+            const pct = Math.round((state.qScore / state.qList.length) * 100);
+            let grade = 'G', msg = 'Jangan putus asa! Ulang kaji nota bergambar dan cuba lagi.', emoji = '📚';
+            if (pct >= 90) { grade = 'A+'; msg = 'Cemerlang! Penguasaan Sejarah KSSM anda sangat hebat!'; emoji = '🏆'; }
+            else if (pct >= 80) { grade = 'A'; msg = 'Sangat bagus! Anda sudah bersedia untuk peperiksaan.'; emoji = '🌟'; }
+            else if (pct >= 70) { grade = 'B+'; msg = 'Bagus! Sedikit lagi usaha untuk mencapai gred A.'; emoji = '👏'; }
+            else if (pct >= 50) { grade = 'C'; msg = 'Lulus! Gunakan Kad Imbasan 3D untuk kuatkan hafalan.'; emoji = '💪'; }
+
+            document.getElementById('result-emoji').textContent = emoji;
+            document.getElementById('result-grade').textContent = grade;
+            document.getElementById('result-score-detail').textContent = `${state.qScore} / ${state.qList.length} (${pct}%)`;
+            const m = String(Math.floor(state.qTimerSec / 60)).padStart(2, '0');
+            const s = String(state.qTimerSec % 60).padStart(2, '0');
+            document.getElementById('result-time-detail').textContent = `Masa diambil: ${m}:${s}`;
+            document.getElementById('result-message').textContent = msg;
+
+            state.lastQuizPct = pct;
+            state.lastQuizGrade = grade;
+
+            if (state.bestScore === null || pct > state.bestScore) {
+                state.bestScore = pct;
+                localStorage.setItem('sejarah_kssm_bestScore', JSON.stringify(pct));
+                updateProgressUI();
+                showToast(`🏆 Rekod skor terbaik baharu: ${pct}%!`);
+            }
+        }
+
+        // Generate & Download High-Resolution Digital Certificate (PNG)
+        function downloadCertificate() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 1200;
+                canvas.height = 850;
+                const ctx = canvas.getContext('2d');
+
+                // Background
+                const bgGrad = ctx.createLinearGradient(0, 0, 1200, 850);
+                bgGrad.addColorStop(0, '#fdf4ff');
+                bgGrad.addColorStop(0.5, '#ffffff');
+                bgGrad.addColorStop(1, '#fff7ed');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, 1200, 850);
+
+                // Outer Gradient Frame
+                const frameGrad = ctx.createLinearGradient(0, 0, 1200, 850);
+                frameGrad.addColorStop(0, '#7c3aed');
+                frameGrad.addColorStop(0.5, '#ec4899');
+                frameGrad.addColorStop(1, '#f97316');
+                ctx.lineWidth = 22;
+                ctx.strokeStyle = frameGrad;
+                ctx.strokeRect(28, 28, 1144, 794);
+
+                // Inner Gold Border
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#f59e0b';
+                ctx.strokeRect(52, 52, 1096, 746);
+
+                // Header Pill
+                ctx.fillStyle = '#7c3aed';
+                ctx.beginPath();
+                ctx.roundRect(410, 95, 380, 46, 23);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 18px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('SEJARAH PINTAR KSSM (TINGKATAN 1 - 3)', 600, 124);
+
+                // Title
+                ctx.fillStyle = '#1e1b4b';
+                ctx.font = 'bold 54px sans-serif';
+                ctx.fillText('SIJIL PENCAPAIAN DIGITAL', 600, 215);
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = '24px sans-serif';
+                ctx.fillText('Dengan ini disahkan bahawa', 600, 275);
+
+                // Student Name
+                const displayName = (state.studentName && state.studentName.trim()) ? state.studentName.trim() : 'PELAJAR CEMERLANG KSSM';
+                ctx.fillStyle = '#c026d3';
+                ctx.font = 'bold 52px sans-serif';
+                ctx.fillText(displayName.toUpperCase(), 600, 355);
+
+                // Underline
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(260, 378);
+                ctx.lineTo(940, 378);
+                ctx.stroke();
+
+                // Description
+                ctx.fillStyle = '#334155';
+                ctx.font = '23px sans-serif';
+                ctx.fillText('telah berjaya menamatkan Latihan & Bank Soalan Format SPM bagi topik:', 600, 430);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 26px sans-serif';
+                ctx.fillText(state.lastQuizTopicLabel || 'Semua Topik (Tingkatan 1 - 3)', 600, 472);
+
+                // Score Boxes
+                const boxes = [
+                    { label: 'MARKAH', value: `${state.qScore} / ${state.qList.length}`, color: '#7c3aed' },
+                    { label: 'PERATUS', value: `${state.lastQuizPct}%`, color: '#ec4899' },
+                    { label: 'GRED', value: state.lastQuizGrade, color: '#059669' },
+                    { label: 'JUMLAH XP', value: `${state.xp} XP`, color: '#ea580c' }
+                ];
+                boxes.forEach((b, i) => {
+                    const x = 140 + i * 240;
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(x, 520, 200, 120, 20);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = 'bold 16px sans-serif';
+                    ctx.fillText(b.label, x + 100, 558);
+
+                    ctx.fillStyle = b.color;
+                    ctx.font = 'bold 38px sans-serif';
+                    ctx.fillText(b.value, x + 100, 612);
+                });
+
+                // Footer Date & Seal
+                const today = new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
+                ctx.fillStyle = '#475569';
+                ctx.font = 'bold 18px sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Tarikh: ${today}`, 110, 740);
+                ctx.fillText(`Tahap: ${state.studentForm}`, 110, 768);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#7c3aed';
+                ctx.font = 'bold 20px sans-serif';
+                ctx.fillText('Web App Sejarah Pintar KSSM', 1090, 740);
+                ctx.fillStyle = '#64748b';
+                ctx.font = '16px sans-serif';
+                ctx.fillText('Sukatan Kementerian Pendidikan Malaysia', 1090, 768);
+
+                // Trigger Download
+                const link = document.createElement('a');
+                link.download = `Sijil_Sejarah_Pintar_${displayName.replace(/\s+/g, '_')}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('🎓 Sijil Pencapaian Digital berjaya dimuat turun!');
+            } catch (err) {
+                console.error(err);
+                showToast('⚠️ Maaf, gagal menjana sijil pada pelayar ini.');
+            }
+        }
+
+        function resetQuizToStart() {
+            clearInterval(state.qTimerInt);
+            document.getElementById('quiz-active-card').classList.add('hidden');
+            document.getElementById('quiz-result-card').classList.add('hidden');
+            document.getElementById('quiz-start-card').classList.remove('hidden');
+        }
+
+        // Render Structured & KBAT Questions with User Textarea + Source Box
+        function renderStructuredQuestions() {
+            document.getElementById('quiz-struktur-view').innerHTML = STRUCTURED_QUESTIONS.map((item, idx) => `
+                <div class="bg-white/95 dark:bg-slate-900/95 rounded-3xl p-5 md:p-6 shadow-sm border-2 border-indigo-100 dark:border-slate-800">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="px-3 py-1 rounded-full bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-xs font-extrabold">Soalan ${idx + 1} • ${item.tag}</span>
+                        <span class="px-3 py-1 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 text-xs font-extrabold">[${item.marks}]</span>
+                    </div>
+                    <h3 class="text-base md:text-lg font-bold text-slate-900 dark:text-white leading-relaxed mb-4">${item.question}</h3>
+
+                    <textarea id="ans-${item.id}" rows="3" placeholder="Taip jawapan anda di sini (Gunakan Fakta + Huraian + Contoh)..." class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-fuchsia-500 mb-3"></textarea>
+
+                    <button onclick="toggleScheme('${item.id}')" id="btn-scheme-${item.id}" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white text-xs font-extrabold shadow-sm hover:scale-[1.02] transition-transform">
+                        ✅ Semak Jawapan, Nota & Sumber
+                    </button>
+
+                    <div id="scheme-${item.id}" class="hidden mt-4 space-y-3 animate-fade-in">
+                        <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-300 dark:border-emerald-700 text-sm space-y-2 text-slate-800 dark:text-slate-100">
+                            <div class="text-xs font-extrabold uppercase text-emerald-700 dark:text-emerald-400">📋 Skema Jawapan Rasmi (F + H + C):</div>
+                            ${item.scheme.map(s => `<p class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span>${s}</span></p>`).join('')}
+                            <div class="mt-2 pt-2 border-t border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                                💡 Tip Skor Penuh: ${item.tip}
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-slate-800 border border-indigo-200 dark:border-slate-700 text-xs space-y-1.5">
+                            <div class="font-extrabold uppercase text-indigo-700 dark:text-indigo-300">📚 Rujukan Sumber Lengkap:</div>
+                            <div><span class="font-bold text-slate-500 dark:text-slate-400">• Sumber:</span> <span class="font-bold text-slate-900 dark:text-white">${item.source}</span></div>
+                            <div><span class="font-bold text-slate-500 dark:text-slate-400">• Tingkatan:</span> <span class="font-extrabold text-fuchsia-700 dark:text-fuchsia-300">Tingkatan ${item.form}</span></div>
+                            <div><span class="font-bold text-slate-500 dark:text-slate-400">• Bab & Subtopik:</span> <span class="font-bold text-slate-900 dark:text-white">${item.babInfo}</span></div>
+                            <div class="pt-2">
+                                <button onclick="openChapterNote('${item.chapterId}')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white font-extrabold text-xs shadow-sm">
+                                    📖 Buka Nota Bab Ini
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleScheme(id) {
+            const box = document.getElementById(`scheme-${id}`);
+            const btn = document.getElementById(`btn-scheme-${id}`);
+            const isHidden = box.classList.contains('hidden');
+            box.classList.toggle('hidden');
+            btn.textContent = isHidden ? '🙈 Sembunyikan Skema & Sumber' : '✅ Semak Jawapan, Nota & Sumber';
+        }
+
+        // =========================================================================
+        // 10. KAD IMBASAN 3D LOGIC
+        // =========================================================================
+        function renderFlashcard() {
+            const card = FLASHCARDS[state.fcIndex];
+            state.fcFlipped = false;
+            document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+            document.getElementById('fc-category').textContent = card.cat;
+            document.getElementById('fc-counter').textContent = `Kad ${state.fcIndex + 1} / ${FLASHCARDS.length}`;
+            document.getElementById('fc-front-text').textContent = card.front;
+            document.getElementById('fc-back-text').innerHTML = card.back;
+            document.getElementById('fc-hint-text').textContent = `💡 ${card.hint}`;
+        }
+
+        function flipCard() {
+            state.fcFlipped = !state.fcFlipped;
+            document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', state.fcFlipped);
+        }
+
+        function nextCard() {
+            state.fcIndex = (state.fcIndex + 1) % FLASHCARDS.length;
+            renderFlashcard();
+        }
+
+        function prevCard() {
+            state.fcIndex = (state.fcIndex - 1 + FLASHCARDS.length) % FLASHCARDS.length;
+            renderFlashcard();
+        }
+
+        function shuffleFlashcards() {
+            FLASHCARDS.sort(() => Math.random() - 0.5);
+            state.fcIndex = 0;
+            renderFlashcard();
+            showToast('🔀 Susunan kad imbasan telah dikocak!');
+        }
+
+        // =========================================================================
+        // 11. GARIS MASA INTERAKTIF LOGIC
+        // =========================================================================
+        function renderTimeline() {
+            document.getElementById('timeline-list').innerHTML = TIMELINE_DATA.map((item, idx) => {
+                const active = idx === state.tlIndex;
+                return `
+                <div onclick="selectTimeline(${idx})" class="relative cursor-pointer group">
+                    <div class="absolute -left-6 sm:-left-8 top-4 w-5 h-5 rounded-full border-4 ${active ? 'bg-orange-400 border-violet-600 scale-125' : 'bg-white dark:bg-slate-900 border-fuchsia-400'} transition-all"></div>
+                    <div class="p-4 sm:p-5 rounded-2xl border-2 transition-all ${active ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white border-transparent shadow-lg' : 'bg-white dark:bg-slate-900 border-indigo-100 dark:border-slate-800 hover:border-fuchsia-300'}">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-xs font-extrabold uppercase ${active ? 'text-yellow-300' : 'text-fuchsia-600 dark:text-fuchsia-400'}">${item.year}</span>
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${item.era}</span>
+                        </div>
+                        <h3 class="font-display text-base sm:text-lg font-bold ${active ? 'text-white' : 'text-slate-900 dark:text-white'}">${item.title}</h3>
+                    </div>
+                </div>`;
+            }).join('');
+
+            const sel = TIMELINE_DATA[state.tlIndex];
+            document.getElementById('timeline-detail-card').innerHTML = `
+                <div class="inline-block px-3 py-1 rounded-full bg-fuchsia-100 dark:bg-fuchsia-500/20 text-fuchsia-700 dark:text-fuchsia-300 text-xs font-extrabold mb-3">${sel.year} • ${sel.era}</div>
+                <h3 class="font-display text-2xl font-bold text-slate-900 dark:text-white mb-3">${sel.title}</h3>
+                <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed mb-5">${sel.desc}</p>
+                <div class="p-4 rounded-2xl bg-gradient-to-r from-violet-50 to-orange-50 dark:from-slate-800 dark:to-slate-800 border border-violet-200 dark:border-slate-700">
+                    <div class="text-xs font-extrabold uppercase text-violet-700 dark:text-amber-300 mb-1">🌟 Impak & Kepentingan Sejarah</div>
+                    <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">${sel.impact}</p>
+                </div>
+            `;
+        }
+
+        function selectTimeline(idx) {
+            state.tlIndex = idx;
+            renderTimeline();
+        }
+    </script>
+</body>
+</html>
